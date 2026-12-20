@@ -101,6 +101,8 @@ def create(reference, customer_id, priced):
         if reply.status == 429:
             log.warn("provider", "reply", status=429, retry_after=reply.retry_after)
             db.save_provider_wait(time.time() + reply.retry_after)
+            if reply.retry_after > config.LONGEST_WAIT:
+                raise ProviderUnavailable(math.ceil(reply.retry_after))
             continue
         log.warn("provider", "reply", status=reply.status, error=reply.body.get("error"), sku=reply.body.get("sku"))
         if reply.body.get("error") == "insufficient_stock":

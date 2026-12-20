@@ -12,6 +12,9 @@ in README.md. Every step works towards a final value ("the bill is 24.00") and n
 a change ("pay back 6.00"). So it is safe to run twice, and after an interruption
 you simply run it again.
 
+It never takes extra money from a customer. A confirmed order that is billed less
+than the price list says is left exactly as it is, on both sides, and listed.
+
 What it cannot decide from the data is listed at the end and left alone.
 """
 
@@ -24,11 +27,15 @@ def main():
     release_holds()
     cancel_duplicates()
     cancel_unknown_provider_orders()
-    correct_prices()
     unresolved = find_unresolved()
-    correct_bills(skip=unresolved)
+    underbilled = find_underbilled(skip=unresolved)
+    correct_prices(skip=underbilled)
+    correct_bills(skip=unresolved.keys() | underbilled.keys())
     for order_id, reason in unresolved.items():
         print("NOT RESOLVED: order %d: %s" % (order_id, reason))
+    if underbilled:
+        print("NOT CHANGED: %d orders are billed %.2f less than the price list in total: %s" % (
+            len(underbilled), sum(underbilled.values()) / 100, ", ".join(str(order_id) for order_id in underbilled)))
     for customer_id, balance in db.credit_balances().items():
         if to_cents(balance) > config.MAX_CREDIT_CENTS:
             print("NOT CHANGED: %s holds %.2f of shop credit, more than the limit" % (customer_id, balance))
@@ -88,9 +95,25 @@ def cancel_unknown_provider_orders():
                 customer=provider_order["customer_id"], refunded_cents=provider_order["amount_cents"])
 
 
-def correct_prices():
-    """Work out every order again, cancelled ones too, with the prices the shop uses now."""
+def find_underbilled(skip):
+    """Confirmed orders that are billed less than they cost. Returns {order_id: missing cents}."""
+    at_provider = provider_client.all_orders()
+    underbilled = {}
+    for order in confirmed_orders():
+        if order["order_id"] in skip:
+            continue
+        right = to_cents(pricing.price_cart(order["lines"])["total"])
+        billed = at_provider[order["provider_order_id"]]["amount_cents"]
+        if billed < right:
+            underbilled[order["order_id"]] = right - billed
+    return underbilled
+
+
+def correct_prices(skip):
+    """Work out the orders again, cancelled ones too, with the prices the shop uses now."""
     for order in db.all_orders():
+        if order["order_id"] in skip:
+            continue
         priced = pricing.price_cart(order["lines"])
         if priced["lines"] != order["lines"] or priced["total"] != order["total"]:
             db.update_prices(order["order_id"], priced["lines"], priced["total"])
@@ -121,14 +144,14 @@ def find_unresolved():
 
 
 def correct_bills(skip):
-    """The provider bills the order's total, and charged is what the provider has billed."""
+    """Bring bills down to the order's total, and store in charged what is billed. Never raises a bill."""
     at_provider = provider_client.all_orders()
     for order in db.all_orders():
         if order["order_id"] in skip or order["provider_order_id"] not in at_provider:
             continue
         billed = at_provider[order["provider_order_id"]]["amount_cents"]
         right = to_cents(order["total"]) if order["status"] == "confirmed" else 0
-        if billed != right:
+        if billed > right:
             provider_client.set_amount(order["provider_order_id"], right)
             did("corrected_bill", order=order["order_id"], provider_order=order["provider_order_id"],
                 was_cents=billed, now_cents=right)

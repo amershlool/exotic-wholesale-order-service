@@ -183,6 +183,16 @@ def test_a_long_wait_is_answered_at_once(client, seconds, header):
     assert what_happened() == ["busy"]
 
 
+def test_a_slow_moment_does_not_turn_a_long_wait_into_a_short_one(client, monkeypatch):
+    """What counts is the wait the provider asked for, not what is left of it by the time we look."""
+    real = db.save_provider_wait
+    monkeypatch.setattr(db, "save_provider_wait", lambda until: (real(until), time.sleep(0.3)))
+    provider.set_plan([("busy", 2.1)])
+    response = place(client, {"KETTLE": 1})
+    assert (response.status_code, response.headers.get("Retry-After")) == (503, "3")
+    assert what_happened() == ["busy"]
+
+
 def test_other_customers_do_not_disturb_the_wait(client):
     provider.set_plan([("busy", 30)])
     place(client, {"KETTLE": 1})
