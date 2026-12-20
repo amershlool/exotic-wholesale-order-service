@@ -3043,3 +3043,257 @@
 2026-11-08T22:28:57Z INFO  provider  reply status=200 provider_order=P-000500
 2026-11-08T22:28:57Z INFO  orders    stored order=1446 total=41.55 provider_order=P-000500
 2026-11-08T22:28:57Z INFO  api       response status=201 order=1446
+2026-12-20T15:11:00Z INFO  repair    released_hold reference=a16c55f266714ef29453000deb52ed1a items=GRINDER:2
+2026-12-20T15:11:00Z INFO  repair    released_hold reference=fd4d0084e5d640559db73ffeae42dde3 items=COFFEE:1
+2026-12-20T15:11:00Z INFO  repair    released_hold reference=0b7f148c78064cfba53141075804f170 items=GRINDER:1
+2026-12-20T15:11:00Z INFO  repair    released_hold reference=3308eabd005b4e73b18f1051d452137e items=GRINDER:1
+2026-12-20T15:11:00Z INFO  repair    released_hold reference=eb8ffe4294bf41f5b0604f9a127ede10 items=GRINDER:1
+2026-12-20T15:11:00Z INFO  repair    released_hold reference=987b122d2fe849f892dbfc30b70b21e2 items=FILTERS:1
+2026-12-20T15:11:00Z INFO  repair    released_hold reference=d3919a26ed6b4acd8604a6d969d50445 items=TEA-GREEN:1
+2026-12-20T15:11:00Z INFO  repair    released_hold reference=b3f9304d3b3b44b9badafd9c9e2ea224 items=COFFEE:4,TEA-GREEN:1
+2026-12-20T15:11:00Z INFO  repair    released_hold reference=fc183a758242442aa802fed0c3d05dfe items=KETTLE:1
+2026-12-20T15:11:00Z INFO  repair    released_hold reference=3974a9b47fac4e1785af889056cde7c0 items=MUG-MEDIUM:2,COFFEE:4
+2026-12-20T15:11:00Z INFO  repair    released_hold reference=c41d8434ce1048c39f1ab5bc10558f58 items=FILTERS:2
+2026-12-20T15:11:00Z INFO  repair    released_hold reference=20f4831f95af4f7f9d45562be4bd2243 items=FILTERS:1
+2026-12-20T15:11:00Z INFO  repair    released_hold reference=f4c72f5d63854c75b32073633b43e10a items=SPOON:2,TEA-GREEN:2
+2026-12-20T15:11:00Z INFO  repair    released_hold reference=e0b8ce42017a480199d5df705ddbef01 items=TEA-BLACK:1
+2026-12-20T15:11:00Z INFO  repair    released_hold reference=84775fb2270f4cc18f43c87c6aa077a6 items=TEA-BLACK:2
+2026-12-20T15:11:00Z INFO  repair    released_hold reference=242031b7e6f544938fe770527c928f88 items=COFFEE:2
+2026-12-20T15:11:00Z INFO  repair    released_hold reference=92f1182e5378461bacc610760ce015ea items=COFFEE:2,MUG-LARGE:3
+2026-12-20T15:11:00Z INFO  repair    released_hold reference=f2a0bc324250489bba4e70060c85470c items=KETTLE:1
+2026-12-20T15:11:00Z INFO  repair    released_hold reference=fd193605eb9646e0824b4f963e4ef542 items=FILTERS:1
+2026-12-20T15:11:00Z INFO  repair    released_hold reference=433ca35535f74d6a9ee1214e2cc89247 items=SPOON:2
+2026-12-20T15:11:00Z INFO  repair    released_hold reference=0959694ccc364908a12b981de469b77b items=KETTLE:2
+2026-12-20T15:11:00Z INFO  repair    released_hold reference=0fb6aca267a246ba9844113033d93ddc items=COFFEE:1
+2026-12-20T15:11:00Z INFO  provider  cancel_order provider_order=P-000026 status=200
+2026-12-20T15:11:00Z INFO  provider  set_amount provider_order=P-000026 amount_cents=0 status=200
+2026-12-20T15:11:00Z INFO  repair    cancelled_duplicate order=1023 same_purchase_as=1022 provider_order=P-000026 refunded_cents=1202
+2026-12-20T15:11:00Z INFO  provider  cancel_order provider_order=P-000312 status=200
+2026-12-20T15:11:01Z INFO  provider  set_amount provider_order=P-000312 amount_cents=0 status=200
+2026-12-20T15:11:01Z INFO  repair    cancelled_duplicate order=1278 same_purchase_as=1277 provider_order=P-000312 refunded_cents=3661
+2026-12-20T15:11:01Z INFO  provider  cancel_order provider_order=P-000403 status=200
+2026-12-20T15:11:01Z INFO  provider  set_amount provider_order=P-000403 amount_cents=0 status=200
+2026-12-20T15:11:01Z INFO  repair    cancelled_duplicate order=1358 same_purchase_as=1357 provider_order=P-000403 refunded_cents=760
+2026-12-20T15:11:01Z INFO  provider  cancel_order provider_order=P-000009 status=200
+2026-12-20T15:11:01Z INFO  provider  set_amount provider_order=P-000009 amount_cents=0 status=200
+2026-12-20T15:11:01Z INFO  repair    cancelled_provider_order provider_order=P-000009 customer=cust-0129 refunded_cents=3201
+2026-12-20T15:11:01Z INFO  provider  cancel_order provider_order=P-000010 status=200
+2026-12-20T15:11:01Z INFO  provider  set_amount provider_order=P-000010 amount_cents=0 status=200
+2026-12-20T15:11:01Z INFO  repair    cancelled_provider_order provider_order=P-000010 customer=cust-0129 refunded_cents=3201
+2026-12-20T15:11:01Z INFO  provider  cancel_order provider_order=P-000011 status=200
+2026-12-20T15:11:01Z INFO  provider  set_amount provider_order=P-000011 amount_cents=0 status=200
+2026-12-20T15:11:01Z INFO  repair    cancelled_provider_order provider_order=P-000011 customer=cust-0129 refunded_cents=3201
+2026-12-20T15:11:01Z INFO  provider  cancel_order provider_order=P-000028 status=200
+2026-12-20T15:11:01Z INFO  provider  set_amount provider_order=P-000028 amount_cents=0 status=200
+2026-12-20T15:11:01Z INFO  repair    cancelled_provider_order provider_order=P-000028 customer=cust-0125 refunded_cents=3647
+2026-12-20T15:11:01Z INFO  provider  cancel_order provider_order=P-000042 status=200
+2026-12-20T15:11:01Z INFO  provider  set_amount provider_order=P-000042 amount_cents=0 status=200
+2026-12-20T15:11:01Z INFO  repair    cancelled_provider_order provider_order=P-000042 customer=cust-0146 refunded_cents=4940
+2026-12-20T15:11:01Z INFO  provider  cancel_order provider_order=P-000047 status=200
+2026-12-20T15:11:01Z INFO  provider  set_amount provider_order=P-000047 amount_cents=0 status=200
+2026-12-20T15:11:01Z INFO  repair    cancelled_provider_order provider_order=P-000047 customer=cust-0118 refunded_cents=1750
+2026-12-20T15:11:01Z INFO  provider  cancel_order provider_order=P-000053 status=200
+2026-12-20T15:11:01Z INFO  provider  set_amount provider_order=P-000053 amount_cents=0 status=200
+2026-12-20T15:11:01Z INFO  repair    cancelled_provider_order provider_order=P-000053 customer=cust-0001 refunded_cents=1160
+2026-12-20T15:11:01Z INFO  provider  cancel_order provider_order=P-000064 status=200
+2026-12-20T15:11:01Z INFO  provider  set_amount provider_order=P-000064 amount_cents=0 status=200
+2026-12-20T15:11:01Z INFO  repair    cancelled_provider_order provider_order=P-000064 customer=cust-0113 refunded_cents=900
+2026-12-20T15:11:01Z INFO  provider  cancel_order provider_order=P-000070 status=200
+2026-12-20T15:11:01Z INFO  provider  set_amount provider_order=P-000070 amount_cents=0 status=200
+2026-12-20T15:11:01Z INFO  repair    cancelled_provider_order provider_order=P-000070 customer=cust-0094 refunded_cents=2160
+2026-12-20T15:11:01Z INFO  provider  cancel_order provider_order=P-000078 status=200
+2026-12-20T15:11:01Z INFO  provider  set_amount provider_order=P-000078 amount_cents=0 status=200
+2026-12-20T15:11:01Z INFO  repair    cancelled_provider_order provider_order=P-000078 customer=cust-0046 refunded_cents=1861
+2026-12-20T15:11:01Z INFO  provider  cancel_order provider_order=P-000081 status=200
+2026-12-20T15:11:01Z INFO  provider  set_amount provider_order=P-000081 amount_cents=0 status=200
+2026-12-20T15:11:01Z INFO  repair    cancelled_provider_order provider_order=P-000081 customer=cust-0014 refunded_cents=450
+2026-12-20T15:11:01Z INFO  provider  cancel_order provider_order=P-000084 status=200
+2026-12-20T15:11:01Z INFO  provider  set_amount provider_order=P-000084 amount_cents=0 status=200
+2026-12-20T15:11:01Z INFO  repair    cancelled_provider_order provider_order=P-000084 customer=cust-0110 refunded_cents=1200
+2026-12-20T15:11:01Z INFO  provider  cancel_order provider_order=P-000097 status=200
+2026-12-20T15:11:01Z INFO  provider  set_amount provider_order=P-000097 amount_cents=0 status=200
+2026-12-20T15:11:01Z INFO  repair    cancelled_provider_order provider_order=P-000097 customer=cust-0115 refunded_cents=840
+2026-12-20T15:11:01Z INFO  provider  cancel_order provider_order=P-000098 status=200
+2026-12-20T15:11:01Z INFO  provider  set_amount provider_order=P-000098 amount_cents=0 status=200
+2026-12-20T15:11:01Z INFO  repair    cancelled_provider_order provider_order=P-000098 customer=cust-0115 refunded_cents=840
+2026-12-20T15:11:01Z INFO  provider  cancel_order provider_order=P-000104 status=200
+2026-12-20T15:11:01Z INFO  provider  set_amount provider_order=P-000104 amount_cents=0 status=200
+2026-12-20T15:11:01Z INFO  repair    cancelled_provider_order provider_order=P-000104 customer=cust-0156 refunded_cents=1019
+2026-12-20T15:11:01Z INFO  provider  cancel_order provider_order=P-000115 status=200
+2026-12-20T15:11:01Z INFO  provider  set_amount provider_order=P-000115 amount_cents=0 status=200
+2026-12-20T15:11:01Z INFO  repair    cancelled_provider_order provider_order=P-000115 customer=cust-0125 refunded_cents=801
+2026-12-20T15:11:01Z INFO  provider  cancel_order provider_order=P-000123 status=200
+2026-12-20T15:11:01Z INFO  provider  set_amount provider_order=P-000123 amount_cents=0 status=200
+2026-12-20T15:11:01Z INFO  repair    cancelled_provider_order provider_order=P-000123 customer=cust-0096 refunded_cents=3340
+2026-12-20T15:11:01Z INFO  provider  cancel_order provider_order=P-000127 status=200
+2026-12-20T15:11:01Z INFO  provider  set_amount provider_order=P-000127 amount_cents=0 status=200
+2026-12-20T15:11:01Z INFO  repair    cancelled_provider_order provider_order=P-000127 customer=cust-0064 refunded_cents=1602
+2026-12-20T15:11:01Z INFO  provider  cancel_order provider_order=P-000138 status=200
+2026-12-20T15:11:01Z INFO  provider  set_amount provider_order=P-000138 amount_cents=0 status=200
+2026-12-20T15:11:01Z INFO  repair    cancelled_provider_order provider_order=P-000138 customer=cust-0060 refunded_cents=380
+2026-12-20T15:11:01Z INFO  provider  cancel_order provider_order=P-000145 status=200
+2026-12-20T15:11:02Z INFO  provider  set_amount provider_order=P-000145 amount_cents=0 status=200
+2026-12-20T15:11:02Z INFO  repair    cancelled_provider_order provider_order=P-000145 customer=cust-0027 refunded_cents=5239
+2026-12-20T15:11:02Z INFO  provider  cancel_order provider_order=P-000146 status=200
+2026-12-20T15:11:02Z INFO  provider  set_amount provider_order=P-000146 amount_cents=0 status=200
+2026-12-20T15:11:02Z INFO  repair    cancelled_provider_order provider_order=P-000146 customer=cust-0027 refunded_cents=5239
+2026-12-20T15:11:02Z INFO  provider  cancel_order provider_order=P-000147 status=200
+2026-12-20T15:11:02Z INFO  provider  set_amount provider_order=P-000147 amount_cents=0 status=200
+2026-12-20T15:11:02Z INFO  repair    cancelled_provider_order provider_order=P-000147 customer=cust-0027 refunded_cents=5239
+2026-12-20T15:11:02Z INFO  provider  cancel_order provider_order=P-000171 status=200
+2026-12-20T15:11:02Z INFO  provider  set_amount provider_order=P-000171 amount_cents=0 status=200
+2026-12-20T15:11:02Z INFO  repair    cancelled_provider_order provider_order=P-000171 customer=cust-0125 refunded_cents=380
+2026-12-20T15:11:02Z INFO  provider  cancel_order provider_order=P-000172 status=200
+2026-12-20T15:11:02Z INFO  provider  set_amount provider_order=P-000172 amount_cents=0 status=200
+2026-12-20T15:11:02Z INFO  repair    cancelled_provider_order provider_order=P-000172 customer=cust-0125 refunded_cents=380
+2026-12-20T15:11:02Z INFO  provider  cancel_order provider_order=P-000173 status=200
+2026-12-20T15:11:02Z INFO  provider  set_amount provider_order=P-000173 amount_cents=0 status=200
+2026-12-20T15:11:02Z INFO  repair    cancelled_provider_order provider_order=P-000173 customer=cust-0125 refunded_cents=380
+2026-12-20T15:11:02Z INFO  provider  cancel_order provider_order=P-000179 status=200
+2026-12-20T15:11:02Z INFO  provider  set_amount provider_order=P-000179 amount_cents=0 status=200
+2026-12-20T15:11:02Z INFO  repair    cancelled_provider_order provider_order=P-000179 customer=cust-0064 refunded_cents=3490
+2026-12-20T15:11:02Z INFO  provider  cancel_order provider_order=P-000192 status=200
+2026-12-20T15:11:02Z INFO  provider  set_amount provider_order=P-000192 amount_cents=0 status=200
+2026-12-20T15:11:02Z INFO  repair    cancelled_provider_order provider_order=P-000192 customer=cust-0084 refunded_cents=900
+2026-12-20T15:11:02Z INFO  provider  cancel_order provider_order=P-000236 status=200
+2026-12-20T15:11:02Z INFO  provider  set_amount provider_order=P-000236 amount_cents=0 status=200
+2026-12-20T15:11:02Z INFO  repair    cancelled_provider_order provider_order=P-000236 customer=cust-0015 refunded_cents=2759
+2026-12-20T15:11:02Z INFO  provider  cancel_order provider_order=P-000239 status=200
+2026-12-20T15:11:02Z INFO  provider  set_amount provider_order=P-000239 amount_cents=0 status=200
+2026-12-20T15:11:02Z INFO  repair    cancelled_provider_order provider_order=P-000239 customer=cust-0103 refunded_cents=2501
+2026-12-20T15:11:02Z INFO  provider  cancel_order provider_order=P-000241 status=200
+2026-12-20T15:11:02Z INFO  provider  set_amount provider_order=P-000241 amount_cents=0 status=200
+2026-12-20T15:11:02Z INFO  repair    cancelled_provider_order provider_order=P-000241 customer=cust-0016 refunded_cents=5250
+2026-12-20T15:11:02Z INFO  provider  cancel_order provider_order=P-000251 status=200
+2026-12-20T15:11:02Z INFO  provider  set_amount provider_order=P-000251 amount_cents=0 status=200
+2026-12-20T15:11:02Z INFO  repair    cancelled_provider_order provider_order=P-000251 customer=cust-0028 refunded_cents=1861
+2026-12-20T15:11:02Z INFO  provider  cancel_order provider_order=P-000264 status=200
+2026-12-20T15:11:02Z INFO  provider  set_amount provider_order=P-000264 amount_cents=0 status=200
+2026-12-20T15:11:02Z INFO  repair    cancelled_provider_order provider_order=P-000264 customer=cust-0130 refunded_cents=4390
+2026-12-20T15:11:02Z INFO  provider  cancel_order provider_order=P-000288 status=200
+2026-12-20T15:11:02Z INFO  provider  set_amount provider_order=P-000288 amount_cents=0 status=200
+2026-12-20T15:11:02Z INFO  repair    cancelled_provider_order provider_order=P-000288 customer=cust-0064 refunded_cents=2402
+2026-12-20T15:11:02Z INFO  provider  cancel_order provider_order=P-000289 status=200
+2026-12-20T15:11:02Z INFO  provider  set_amount provider_order=P-000289 amount_cents=0 status=200
+2026-12-20T15:11:02Z INFO  repair    cancelled_provider_order provider_order=P-000289 customer=cust-0064 refunded_cents=2402
+2026-12-20T15:11:02Z INFO  provider  cancel_order provider_order=P-000316 status=200
+2026-12-20T15:11:02Z INFO  provider  set_amount provider_order=P-000316 amount_cents=0 status=200
+2026-12-20T15:11:02Z INFO  repair    cancelled_provider_order provider_order=P-000316 customer=cust-0057 refunded_cents=1861
+2026-12-20T15:11:02Z INFO  provider  cancel_order provider_order=P-000328 status=200
+2026-12-20T15:11:02Z INFO  provider  set_amount provider_order=P-000328 amount_cents=0 status=200
+2026-12-20T15:11:02Z INFO  repair    cancelled_provider_order provider_order=P-000328 customer=cust-0054 refunded_cents=1700
+2026-12-20T15:11:02Z INFO  provider  cancel_order provider_order=P-000335 status=200
+2026-12-20T15:11:02Z INFO  provider  set_amount provider_order=P-000335 amount_cents=0 status=200
+2026-12-20T15:11:02Z INFO  repair    cancelled_provider_order provider_order=P-000335 customer=cust-0052 refunded_cents=1602
+2026-12-20T15:11:02Z INFO  provider  cancel_order provider_order=P-000347 status=200
+2026-12-20T15:11:02Z INFO  provider  set_amount provider_order=P-000347 amount_cents=0 status=200
+2026-12-20T15:11:02Z INFO  repair    cancelled_provider_order provider_order=P-000347 customer=cust-0071 refunded_cents=2839
+2026-12-20T15:11:02Z INFO  provider  cancel_order provider_order=P-000351 status=200
+2026-12-20T15:11:02Z INFO  provider  set_amount provider_order=P-000351 amount_cents=0 status=200
+2026-12-20T15:11:02Z INFO  repair    cancelled_provider_order provider_order=P-000351 customer=cust-0040 refunded_cents=801
+2026-12-20T15:11:02Z INFO  provider  cancel_order provider_order=P-000362 status=200
+2026-12-20T15:11:02Z INFO  provider  set_amount provider_order=P-000362 amount_cents=0 status=200
+2026-12-20T15:11:02Z INFO  repair    cancelled_provider_order provider_order=P-000362 customer=cust-0094 refunded_cents=2421
+2026-12-20T15:11:02Z INFO  provider  cancel_order provider_order=P-000363 status=200
+2026-12-20T15:11:02Z INFO  provider  set_amount provider_order=P-000363 amount_cents=0 status=200
+2026-12-20T15:11:02Z INFO  repair    cancelled_provider_order provider_order=P-000363 customer=cust-0094 refunded_cents=2421
+2026-12-20T15:11:02Z INFO  provider  cancel_order provider_order=P-000364 status=200
+2026-12-20T15:11:02Z INFO  provider  set_amount provider_order=P-000364 amount_cents=0 status=200
+2026-12-20T15:11:02Z INFO  repair    cancelled_provider_order provider_order=P-000364 customer=cust-0094 refunded_cents=2421
+2026-12-20T15:11:02Z INFO  provider  cancel_order provider_order=P-000378 status=200
+2026-12-20T15:11:02Z INFO  provider  set_amount provider_order=P-000378 amount_cents=0 status=200
+2026-12-20T15:11:02Z INFO  repair    cancelled_provider_order provider_order=P-000378 customer=cust-0110 refunded_cents=1701
+2026-12-20T15:11:02Z INFO  provider  cancel_order provider_order=P-000379 status=200
+2026-12-20T15:11:02Z INFO  provider  set_amount provider_order=P-000379 amount_cents=0 status=200
+2026-12-20T15:11:02Z INFO  repair    cancelled_provider_order provider_order=P-000379 customer=cust-0110 refunded_cents=1701
+2026-12-20T15:11:02Z INFO  provider  cancel_order provider_order=P-000393 status=200
+2026-12-20T15:11:03Z INFO  provider  set_amount provider_order=P-000393 amount_cents=0 status=200
+2026-12-20T15:11:03Z INFO  repair    cancelled_provider_order provider_order=P-000393 customer=cust-0071 refunded_cents=2590
+2026-12-20T15:11:03Z INFO  provider  cancel_order provider_order=P-000404 status=200
+2026-12-20T15:11:03Z INFO  provider  set_amount provider_order=P-000404 amount_cents=0 status=200
+2026-12-20T15:11:03Z INFO  repair    cancelled_provider_order provider_order=P-000404 customer=cust-0043 refunded_cents=315
+2026-12-20T15:11:03Z INFO  provider  cancel_order provider_order=P-000411 status=200
+2026-12-20T15:11:03Z INFO  provider  set_amount provider_order=P-000411 amount_cents=0 status=200
+2026-12-20T15:11:03Z INFO  repair    cancelled_provider_order provider_order=P-000411 customer=cust-0075 refunded_cents=778
+2026-12-20T15:11:03Z INFO  provider  cancel_order provider_order=P-000432 status=200
+2026-12-20T15:11:03Z INFO  provider  set_amount provider_order=P-000432 amount_cents=0 status=200
+2026-12-20T15:11:03Z INFO  repair    cancelled_provider_order provider_order=P-000432 customer=cust-0056 refunded_cents=801
+2026-12-20T15:11:03Z INFO  provider  cancel_order provider_order=P-000443 status=200
+2026-12-20T15:11:03Z INFO  provider  set_amount provider_order=P-000443 amount_cents=0 status=200
+2026-12-20T15:11:03Z INFO  repair    cancelled_provider_order provider_order=P-000443 customer=cust-0054 refunded_cents=2512
+2026-12-20T15:11:03Z INFO  provider  cancel_order provider_order=P-000447 status=200
+2026-12-20T15:11:03Z INFO  provider  set_amount provider_order=P-000447 amount_cents=0 status=200
+2026-12-20T15:11:03Z INFO  repair    cancelled_provider_order provider_order=P-000447 customer=cust-0142 refunded_cents=695
+2026-12-20T15:11:03Z INFO  provider  cancel_order provider_order=P-000452 status=200
+2026-12-20T15:11:03Z INFO  provider  set_amount provider_order=P-000452 amount_cents=0 status=200
+2026-12-20T15:11:03Z INFO  repair    cancelled_provider_order provider_order=P-000452 customer=cust-0152 refunded_cents=1700
+2026-12-20T15:11:03Z INFO  provider  cancel_order provider_order=P-000460 status=200
+2026-12-20T15:11:03Z INFO  provider  set_amount provider_order=P-000460 amount_cents=0 status=200
+2026-12-20T15:11:03Z INFO  repair    cancelled_provider_order provider_order=P-000460 customer=cust-0082 refunded_cents=1998
+2026-12-20T15:11:03Z INFO  provider  cancel_order provider_order=P-000470 status=200
+2026-12-20T15:11:03Z INFO  provider  set_amount provider_order=P-000470 amount_cents=0 status=200
+2026-12-20T15:11:03Z INFO  repair    cancelled_provider_order provider_order=P-000470 customer=cust-0020 refunded_cents=2091
+2026-12-20T15:11:03Z INFO  provider  cancel_order provider_order=P-000477 status=200
+2026-12-20T15:11:03Z INFO  provider  set_amount provider_order=P-000477 amount_cents=0 status=200
+2026-12-20T15:11:03Z INFO  repair    cancelled_provider_order provider_order=P-000477 customer=cust-0111 refunded_cents=1350
+2026-12-20T15:11:03Z INFO  repair    corrected_total order=1002 was=22.5 now=18.0
+2026-12-20T15:11:03Z INFO  repair    corrected_total order=1023 was=12.02 now=12.03
+2026-12-20T15:11:03Z INFO  repair    corrected_total order=1058 was=37.5 now=33.0
+2026-12-20T15:11:03Z INFO  repair    corrected_total order=1081 was=9.36 now=9.37
+2026-12-20T15:11:03Z INFO  repair    corrected_total order=1111 was=30.0 now=24.0
+2026-12-20T15:11:03Z INFO  repair    corrected_total order=1130 was=36.0 now=31.5
+2026-12-20T15:11:03Z INFO  repair    corrected_total order=1139 was=58.0 now=46.0
+2026-12-20T15:11:04Z INFO  repair    corrected_total order=1159 was=42.0 now=36.0
+2026-12-20T15:11:04Z INFO  repair    corrected_total order=1175 was=31.5 now=27.0
+2026-12-20T15:11:04Z INFO  repair    corrected_total order=1206 was=63.0 now=51.0
+2026-12-20T15:11:04Z INFO  repair    corrected_total order=1212 was=52.5 now=43.5
+2026-12-20T15:11:04Z INFO  repair    corrected_total order=1271 was=27.34 now=27.35
+2026-12-20T15:11:04Z INFO  repair    corrected_total order=1272 was=31.0 now=26.5
+2026-12-20T15:11:04Z INFO  repair    corrected_total order=1278 was=36.61 now=36.62
+2026-12-20T15:11:04Z INFO  repair    corrected_total order=1280 was=44.5 now=35.5
+2026-12-20T15:11:04Z INFO  repair    corrected_total order=1325 was=40.5 now=36.0
+2026-12-20T15:11:04Z INFO  repair    corrected_total order=1338 was=68.0 now=51.0
+2026-12-20T15:11:04Z INFO  repair    corrected_total order=1342 was=43.5 now=37.5
+2026-12-20T15:11:04Z INFO  repair    corrected_total order=1374 was=42.5 now=34.0
+2026-12-20T15:11:04Z INFO  repair    corrected_total order=1386 was=36.0 now=27.0
+2026-12-20T15:11:04Z INFO  repair    corrected_total order=1417 was=58.99 now=54.49
+2026-12-20T15:11:04Z INFO  repair    corrected_total order=1423 was=22.5 now=18.0
+2026-12-20T15:11:04Z INFO  repair    corrected_total order=1442 was=31.0 now=26.5
+2026-12-20T15:11:04Z INFO  provider  set_amount provider_order=P-000002 amount_cents=1800 status=200
+2026-12-20T15:11:04Z INFO  repair    corrected_bill order=1002 provider_order=P-000002 was_cents=2250 now_cents=1800
+2026-12-20T15:11:04Z INFO  provider  set_amount provider_order=P-000066 amount_cents=3300 status=200
+2026-12-20T15:11:04Z INFO  repair    corrected_bill order=1058 provider_order=P-000066 was_cents=3750 now_cents=3300
+2026-12-20T15:11:04Z INFO  provider  set_amount provider_order=P-000129 amount_cents=2400 status=200
+2026-12-20T15:11:04Z INFO  repair    corrected_bill order=1111 provider_order=P-000129 was_cents=3000 now_cents=2400
+2026-12-20T15:11:04Z INFO  provider  set_amount provider_order=P-000152 amount_cents=3150 status=200
+2026-12-20T15:11:04Z INFO  repair    corrected_bill order=1130 provider_order=P-000152 was_cents=3600 now_cents=3150
+2026-12-20T15:11:04Z INFO  provider  set_amount provider_order=P-000161 amount_cents=4600 status=200
+2026-12-20T15:11:04Z INFO  repair    corrected_bill order=1139 provider_order=P-000161 was_cents=5800 now_cents=4600
+2026-12-20T15:11:04Z INFO  provider  set_amount provider_order=P-000185 amount_cents=3600 status=200
+2026-12-20T15:11:04Z INFO  repair    corrected_bill order=1159 provider_order=P-000185 was_cents=4200 now_cents=3600
+2026-12-20T15:11:04Z INFO  provider  set_amount provider_order=P-000202 amount_cents=2700 status=200
+2026-12-20T15:11:04Z INFO  repair    corrected_bill order=1175 provider_order=P-000202 was_cents=3150 now_cents=2700
+2026-12-20T15:11:05Z INFO  provider  set_amount provider_order=P-000233 amount_cents=5100 status=200
+2026-12-20T15:11:05Z INFO  repair    corrected_bill order=1206 provider_order=P-000233 was_cents=6300 now_cents=5100
+2026-12-20T15:11:05Z INFO  provider  set_amount provider_order=P-000242 amount_cents=4350 status=200
+2026-12-20T15:11:05Z INFO  repair    corrected_bill order=1212 provider_order=P-000242 was_cents=5250 now_cents=4350
+2026-12-20T15:11:05Z INFO  provider  set_amount provider_order=P-000306 amount_cents=2650 status=200
+2026-12-20T15:11:05Z INFO  repair    corrected_bill order=1272 provider_order=P-000306 was_cents=3100 now_cents=2650
+2026-12-20T15:11:05Z INFO  provider  set_amount provider_order=P-000314 amount_cents=3550 status=200
+2026-12-20T15:11:05Z INFO  repair    corrected_bill order=1280 provider_order=P-000314 was_cents=4450 now_cents=3550
+2026-12-20T15:11:05Z INFO  provider  set_amount provider_order=P-000367 amount_cents=3600 status=200
+2026-12-20T15:11:05Z INFO  repair    corrected_bill order=1325 provider_order=P-000367 was_cents=4050 now_cents=3600
+2026-12-20T15:11:05Z INFO  provider  set_amount provider_order=P-000382 amount_cents=5100 status=200
+2026-12-20T15:11:05Z INFO  repair    corrected_bill order=1338 provider_order=P-000382 was_cents=6800 now_cents=5100
+2026-12-20T15:11:05Z INFO  provider  set_amount provider_order=P-000386 amount_cents=3750 status=200
+2026-12-20T15:11:05Z INFO  repair    corrected_bill order=1342 provider_order=P-000386 was_cents=4350 now_cents=3750
+2026-12-20T15:11:05Z INFO  provider  set_amount provider_order=P-000421 amount_cents=3400 status=200
+2026-12-20T15:11:05Z INFO  repair    corrected_bill order=1374 provider_order=P-000421 was_cents=4250 now_cents=3400
+2026-12-20T15:11:05Z INFO  provider  set_amount provider_order=P-000434 amount_cents=2700 status=200
+2026-12-20T15:11:05Z INFO  repair    corrected_bill order=1386 provider_order=P-000434 was_cents=3600 now_cents=2700
+2026-12-20T15:11:05Z INFO  provider  set_amount provider_order=P-000469 amount_cents=5449 status=200
+2026-12-20T15:11:05Z INFO  repair    corrected_bill order=1417 provider_order=P-000469 was_cents=5899 now_cents=5449
+2026-12-20T15:11:05Z INFO  provider  set_amount provider_order=P-000476 amount_cents=1800 status=200
+2026-12-20T15:11:05Z INFO  repair    corrected_bill order=1423 provider_order=P-000476 was_cents=2250 now_cents=1800
+2026-12-20T15:11:05Z INFO  provider  set_amount provider_order=P-000496 amount_cents=2650 status=200
+2026-12-20T15:11:05Z INFO  repair    corrected_bill order=1442 provider_order=P-000496 was_cents=3100 now_cents=2650
