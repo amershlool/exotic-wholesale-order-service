@@ -20,7 +20,7 @@ def create_order(customer_id, request_id, items):
 
     priced = pricing.price_cart(items)
     try:
-        provider_order = provider_client.place_order(customer_id, priced)
+        provider_order = provider_client.place_order(customer_id, request_id, priced)
     except OutOfStock as refused:
         log.info("orders", "refused", reason="out_of_stock", sku=refused)
         raise
@@ -28,7 +28,8 @@ def create_order(customer_id, request_id, items):
         log.error("orders", "failed", reason="provider_unavailable", customer=customer_id, request_id=request_id)
         raise
 
-    order_id = db.save_order(customer_id, request_id, provider_order["id"], priced["lines"], priced["total"])
+    order_id = db.save_order(customer_id, request_id, provider_order["id"], priced["lines"], priced["total"],
+                             provider_order["amount_cents"] / 100)
     log.info("orders", "stored", order=order_id, total=priced["total"], provider_order=provider_order["id"])
     return db.get_order(order_id), True
 

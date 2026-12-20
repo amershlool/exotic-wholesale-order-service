@@ -40,6 +40,12 @@ def check_items(items):
     return [{"sku": item.sku, "quantity": item.quantity} for item in items]
 
 
+def provider_unavailable(reason):
+    """The 503 answer, telling the customer's app when to come back if we know."""
+    headers = {"Retry-After": str(reason.retry_after)} if reason.retry_after else None
+    return HTTPException(status_code=503, detail="Could not reach the fulfilment provider", headers=headers)
+
+
 # --- Prices and stock ----------------------------------------------------------------
 
 @app.post("/price")
@@ -65,9 +71,9 @@ def create_order(request: OrderRequest, response: Response):
     except orders.OutOfStock as refused:
         log.info("api", "response", status=409, customer=request.customer_id, request_id=request.request_id)
         raise HTTPException(status_code=409, detail="Out of stock: " + str(refused))
-    except orders.ProviderUnavailable:
+    except orders.ProviderUnavailable as unavailable:
         log.info("api", "response", status=503, customer=request.customer_id, request_id=request.request_id)
-        raise HTTPException(status_code=503, detail="Could not reach the fulfilment provider")
+        raise provider_unavailable(unavailable)
     if not created:
         response.status_code = 200
     log.info("api", "response", status=response.status_code or 201, order=order["order_id"])

@@ -40,6 +40,9 @@ def init():
             note        TEXT NOT NULL,
             created_at  TEXT NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS provider_wait (
+            until REAL NOT NULL                   -- do not call the provider before this moment (Unix time)
+        );
         """
     )
     # Order numbers start at 1001.
@@ -52,13 +55,13 @@ def init():
 
 # --- Orders ----------------------------------------------------------------------
 
-def save_order(customer_id, request_id, provider_order_id, lines, total):
-    """Insert a confirmed order with its lines and return its id."""
+def save_order(customer_id, request_id, provider_order_id, lines, total, charged):
+    """Insert a confirmed order with its lines and return its id. charged is what the provider billed."""
     connection = connect()
     cursor = connection.execute(
         "INSERT INTO orders (customer_id, request_id, status, provider_order_id, total, charged, created_at)"
         " VALUES (?, ?, 'confirmed', ?, ?, ?, ?)",
-        (customer_id, request_id, provider_order_id, total, total, clock.timestamp()),
+        (customer_id, request_id, provider_order_id, total, charged, clock.timestamp()),
     )
     order_id = cursor.lastrowid
     for line in lines:
@@ -140,6 +143,24 @@ def to_order(connection, row):
         "total": row["total"],
         "charged": row["charged"],
     }
+
+
+# --- Waiting for the provider ------------------------------------------------------
+# Kept in the database so that a restart, or a second copy of the service, respects it too.
+
+def save_provider_wait(until):
+    connection = connect()
+    connection.execute("DELETE FROM provider_wait")
+    connection.execute("INSERT INTO provider_wait (until) VALUES (?)", (until,))
+    connection.commit()
+    connection.close()
+
+
+def provider_wait_until():
+    connection = connect()
+    row = connection.execute("SELECT COALESCE(MAX(until), 0) FROM provider_wait").fetchone()
+    connection.close()
+    return row[0]
 
 
 # --- Customer credit ---------------------------------------------------------------

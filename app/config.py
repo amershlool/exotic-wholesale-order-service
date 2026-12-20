@@ -7,6 +7,8 @@ import provider
 MAX_ATTEMPTS = 3        # how many times we try the provider for one order
 RETRY_PAUSE = 0.05      # seconds to wait before trying again
 PROVIDER_TIMEOUT = 1.0  # seconds we wait for the provider to reply
+LONGEST_WAIT = 2.0      # if the provider asks for a longer wait than this, we answer 503
+WAIT_MARGIN = 0.05      # seconds added to a wait, so that we are never a moment too early
 
 
 def orders_db():
