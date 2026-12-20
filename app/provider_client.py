@@ -129,11 +129,19 @@ def wait_if_asked():
 
 
 def cancel_and_refund(provider_order_id):
-    """Cancel an order at the provider (the stock goes back) and give the customer their money back."""
+    """Cancel an order at the provider (the stock goes back) and give the customer their money back.
+
+    Safe to repeat. Raises ProviderUnavailable if either step was refused, so that
+    nobody records a refund that did not happen.
+    """
     reply = provider.cancel_order(provider_order_id)
     log.info("provider", "cancel_order", provider_order=provider_order_id, status=reply.status)
+    if reply.status != 200 and reply.body.get("error") != "already_cancelled":
+        raise ProviderUnavailable()
     reply = provider.set_amount(provider_order_id, 0)
     log.info("provider", "set_amount", provider_order=provider_order_id, amount_cents=0, status=reply.status)
+    if reply.status != 200:
+        raise ProviderUnavailable()
 
 
 def stock_levels(skus):

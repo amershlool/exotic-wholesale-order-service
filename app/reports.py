@@ -4,8 +4,8 @@ from app import db
 
 
 def daily(date):
-    """Orders and revenue for one day (date is text like 2026-11-03)."""
-    orders = db.orders_on(date)
+    """What was really sold on one day: confirmed orders only (date is text like 2026-11-03)."""
+    orders = [order for order in db.orders_on(date) if order["status"] == "confirmed"]
     units = {}
     for order in orders:
         for line in order["lines"]:

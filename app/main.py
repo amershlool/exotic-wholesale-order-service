@@ -11,10 +11,12 @@ from app.catalog import PRODUCTS
 app = FastAPI(title="Order service")
 db.init()
 
+MAX_QUANTITY = 1000
+
 
 class Item(BaseModel):
     sku: str
-    quantity: int = Field(gt=0, le=1000)
+    quantity: int = Field(gt=0, le=MAX_QUANTITY)
 
 
 class Cart(BaseModel):
@@ -28,16 +30,20 @@ class OrderRequest(BaseModel):
 
 
 class CreditRequest(BaseModel):
-    amount: float = Field(gt=0, le=1000)
+    amount: float = Field(gt=0, allow_inf_nan=False)
     note: str = Field(min_length=1, max_length=200)
 
 
 def check_items(items):
-    """Turn the request's items into plain dicts, refusing unknown products."""
+    """Turn the request's items into plain dicts, refusing unknown products and too many of one."""
     for item in items:
         if item.sku not in PRODUCTS:
             raise HTTPException(status_code=422, detail="Unknown product: " + item.sku)
-    return [{"sku": item.sku, "quantity": item.quantity} for item in items]
+    items = [{"sku": item.sku, "quantity": item.quantity} for item in items]
+    for sku, quantity in pricing.merge_quantities(items).items():
+        if quantity > MAX_QUANTITY:
+            raise HTTPException(status_code=422, detail="At most %d of one product: %s" % (MAX_QUANTITY, sku))
+    return items
 
 
 def provider_unavailable(reason):
@@ -74,6 +80,9 @@ def create_order(request: OrderRequest, response: Response):
     except orders.ProviderUnavailable as unavailable:
         log.info("api", "response", status=503, customer=request.customer_id, request_id=request.request_id)
         raise provider_unavailable(unavailable)
+    except orders.DifferentCart:
+        log.info("api", "response", status=409, customer=request.customer_id, request_id=request.request_id)
+        raise HTTPException(status_code=409, detail="This request_id was already used for a different cart")
     if not created:
         response.status_code = 200
     log.info("api", "response", status=response.status_code or 201, order=order["order_id"])
@@ -95,6 +104,8 @@ def cancel_order(order_id: int = Path(gt=0, le=2**31)):
         return orders.cancel_order(order_id)
     except orders.NoSuchOrder:
         raise HTTPException(status_code=404, detail="No such order")
+    except orders.ProviderUnavailable as unavailable:
+        raise provider_unavailable(unavailable)
 
 
 # --- Customers ----------------------------------------------------------------------
@@ -112,7 +123,12 @@ def get_customer(customer_id: str):
 @app.post("/customers/{customer_id}/credit")
 def add_credit(customer_id: str, credit: CreditRequest):
     """Support staff give a customer shop credit, for example to say sorry."""
-    balance = db.add_credit(customer_id, credit.amount, credit.note)
+    if round(credit.amount, 2) != credit.amount:
+        raise HTTPException(status_code=422, detail="Credit is given in whole cents")
+    try:
+        balance = db.add_credit(customer_id, credit.amount, credit.note)
+    except db.CreditLimit:
+        raise HTTPException(status_code=409, detail="A customer can hold at most 25.00 of shop credit")
     log.info("credit", "added", customer=customer_id, amount=credit.amount)
     return {"customer_id": customer_id, "credit": balance}
 

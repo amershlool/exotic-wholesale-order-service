@@ -3,6 +3,11 @@
 import sqlite3
 
 from app import clock, config
+from app.pricing import to_cents
+
+
+class CreditLimit(Exception):
+    """This credit would take the customer above the most they may hold."""
 
 
 def connect():
@@ -166,8 +171,13 @@ def provider_wait_until():
 # --- Customer credit ---------------------------------------------------------------
 
 def add_credit(customer_id, amount, note):
-    """Give a customer credit to spend in the shop. Returns the new balance."""
+    """Give a customer credit to spend in the shop. Returns the new balance, or raises CreditLimit."""
     connection = connect()
+    connection.execute("BEGIN IMMEDIATE")  # nobody else can add credit between the check and the insert
+    rows = connection.execute("SELECT amount FROM credits WHERE customer_id = ?", (customer_id,)).fetchall()
+    if sum(to_cents(row["amount"]) for row in rows) + to_cents(amount) > config.MAX_CREDIT_CENTS:
+        connection.close()
+        raise CreditLimit()
     connection.execute(
         "INSERT INTO credits (customer_id, amount, note, created_at) VALUES (?, ?, ?, ?)",
         (customer_id, amount, note, clock.timestamp()),
