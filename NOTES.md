@@ -106,6 +106,18 @@ Also seen: a reference can be used again after a refusal or a wait, but not afte
 
 No order needed a person to decide. A second run left both files identical, byte for byte. The repair also corrected two weeks of wrong data that we generated with the original service (239 and 237 orders), without a rule violation left.
 
+**What changes in the files**
+
+| File | Changes |
+|---|---|
+| `data/orders.db` | 208 order totals, 225 line totals, 207 `charged` values, 3 orders from confirmed to cancelled, and the new empty table `provider_wait`. No row is added or deleted |
+| `data/provider-state.json` | 294 bills, 57 orders from live to cancelled, 22 reservations released. Changed only through the provider's own calls |
+| `data/service.log` | 875 lines added, describing each change. Existing lines stay as they are |
+
+The provider here is a sandbox, so its refunds and charges exist only in that file. Against the real provider, the same calls would move real money.
+
+**Undoing it.** `uv run python tools/reset_data.py` restores the three files. We rehearsed this in a separate copy of the project, and the result was identical to the originals. With a real provider there is no such undo: a refund could only be charged again. That is why the repair needs approval from an itemized list first.
+
 **On the real data:** not run yet.
 
 ## 7. Files changed
