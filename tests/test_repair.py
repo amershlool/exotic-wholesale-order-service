@@ -36,21 +36,24 @@ def everything():
     return db.all_orders(), provider.list_orders().body, provider.list_holds().body
 
 
-def check_the_rules(left_alone=()):
+def check_the_rules(billed_less=()):
     """What README.md says must be true of every order, on both sides.
 
-    left_alone are the orders that are billed too little: see the tests about them.
+    billed_less are the orders whose bill is too low and stays so: we never collect more.
     """
     ours = {o["provider_order_id"]: o for o in db.all_orders() if o["status"] == "confirmed"}
     orders = provider.list_orders().body["orders"]
     live = {o["id"]: o for o in orders if o["status"] == "live"}
     assert ours.keys() == live.keys()
     for provider_order_id, order in ours.items():
-        if order["order_id"] in left_alone:
-            continue
         right = pricing.price_cart(order["lines"])
-        assert (order["lines"], order["total"], order["charged"]) == (right["lines"], right["total"], right["total"])
-        assert live[provider_order_id]["amount_cents"] == pricing.to_cents(right["total"])
+        billed = live[provider_order_id]["amount_cents"]
+        assert (order["lines"], order["total"]) == (right["lines"], right["total"])
+        assert order["charged"] == billed / 100
+        if order["order_id"] in billed_less:
+            assert billed < pricing.to_cents(right["total"])
+        else:
+            assert billed == pricing.to_cents(right["total"])
     assert all(o["amount_cents"] == 0 for o in orders if o["status"] == "cancelled")
     assert all(o["charged"] == 0 for o in db.all_orders() if o["status"] == "cancelled")
     assert provider.list_holds().body["holds"] == []
@@ -87,25 +90,29 @@ def billed_too_little(week):
     return week["rounding"], week["cut_off_cent"]
 
 
-def test_everything_else_follows_the_rules_after_the_repair(bad_week):
+def test_everything_follows_the_rules_after_the_repair(bad_week):
     repair.main()
-    check_the_rules(left_alone=billed_too_little(bad_week))
+    check_the_rules(billed_less=billed_too_little(bad_week))
 
 
 def test_prices_are_corrected_also_on_cancelled_orders(bad_week):
     repair.main()
-    totals = {name: db.get_order(bad_week[name])["total"] for name in ("fine", "cancelled", "mugs")}
-    assert totals == {"fine": 19.99, "cancelled": 24.84, "mugs": 24.00}
+    totals = {name: db.get_order(bad_week[name])["total"] for name in ("fine", "cancelled", "rounding", "mugs")}
+    assert totals == {"fine": 19.99, "cancelled": 24.84, "rounding": 24.84, "mugs": 24.00}
 
 
-def test_orders_billed_too_little_are_left_exactly_as_they_are(bad_week, capsys):
-    def both_sides():
-        orders = [db.get_order(order_id) for order_id in billed_too_little(bad_week)]
-        return orders, [provider.get_order(order["provider_order_id"]).body for order in orders]
-    before = both_sides()
+def test_orders_billed_too_little_are_corrected_only_on_our_side(bad_week, capsys):
+    """Our records show the right price and what was really billed. The provider is not touched."""
+    def at_the_provider():
+        return [provider.get_order(db.get_order(order_id)["provider_order_id"]).body
+                for order_id in billed_too_little(bad_week)]
+    before = at_the_provider()
     repair.main()
-    assert both_sides() == before
-    assert ("NOT CHANGED: 2 orders are billed 0.03 less than the price list in total: %d, %d"
+    assert at_the_provider() == before
+    ours = [db.get_order(order_id) for order_id in billed_too_little(bad_week)]
+    assert [(order["total"], order["charged"]) for order in ours] == [(24.84, 24.82), (19.99, 19.98)]
+    assert ours[0]["lines"][0]["line_total"] == 24.84
+    assert ("NOT COLLECTED: 2 orders are billed less than their total, 0.03 together: %d, %d"
             % billed_too_little(bad_week)) in capsys.readouterr().out
 
 
@@ -167,7 +174,7 @@ def test_a_second_run_changes_nothing(bad_week, capsys):
     repair.main()
     assert everything() == after_one
     printed = capsys.readouterr().out.splitlines()
-    assert [line.split(":")[0] for line in printed] == ["NOT CHANGED", "Done. 0 orders need a person to look at them."]
+    assert [line.split(":")[0] for line in printed] == ["NOT COLLECTED", "Done. 0 orders need a person to look at them."]
 
 
 def test_an_interrupted_repair_can_be_finished(client, monkeypatch, tmp_path):
@@ -201,7 +208,7 @@ def test_an_interrupted_repair_can_be_finished(client, monkeypatch, tmp_path):
         week = make_bad_week()
         finished = repair_until(allowed)
         repair.main()
-        check_the_rules(left_alone=billed_too_little(week))
+        check_the_rules(billed_less=billed_too_little(week))
         if finished:
             break
     assert finished and allowed > 10

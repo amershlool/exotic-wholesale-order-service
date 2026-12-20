@@ -12,8 +12,9 @@ in README.md. Every step works towards a final value ("the bill is 24.00") and n
 a change ("pay back 6.00"). So it is safe to run twice, and after an interruption
 you simply run it again.
 
-It never takes extra money from a customer. A confirmed order that is billed less
-than the price list says is left exactly as it is, on both sides, and listed.
+It never takes extra money from a customer. If a confirmed order is billed less than
+it costs, our records get the right total and the amount that was really billed. The
+bill itself stays as it is, and the order is listed.
 
 What it cannot decide from the data is listed at the end and left alone.
 """
@@ -29,12 +30,12 @@ def main():
     cancel_unknown_provider_orders()
     unresolved = find_unresolved()
     underbilled = find_underbilled(skip=unresolved)
-    correct_prices(skip=underbilled)
-    correct_bills(skip=unresolved.keys() | underbilled.keys())
+    correct_prices()
+    correct_bills(skip=unresolved)
     for order_id, reason in unresolved.items():
         print("NOT RESOLVED: order %d: %s" % (order_id, reason))
     if underbilled:
-        print("NOT CHANGED: %d orders are billed %.2f less than the price list in total: %s" % (
+        print("NOT COLLECTED: %d orders are billed less than their total, %.2f together: %s" % (
             len(underbilled), sum(underbilled.values()) / 100, ", ".join(str(order_id) for order_id in underbilled)))
     for customer_id, balance in db.credit_balances().items():
         if to_cents(balance) > config.MAX_CREDIT_CENTS:
@@ -109,11 +110,9 @@ def find_underbilled(skip):
     return underbilled
 
 
-def correct_prices(skip):
-    """Work out the orders again, cancelled ones too, with the prices the shop uses now."""
+def correct_prices():
+    """Work out every order again, cancelled ones too, with the prices the shop uses now."""
     for order in db.all_orders():
-        if order["order_id"] in skip:
-            continue
         priced = pricing.price_cart(order["lines"])
         if priced["lines"] != order["lines"] or priced["total"] != order["total"]:
             db.update_prices(order["order_id"], priced["lines"], priced["total"])
@@ -155,8 +154,10 @@ def correct_bills(skip):
             provider_client.set_amount(order["provider_order_id"], right)
             did("corrected_bill", order=order["order_id"], provider_order=order["provider_order_id"],
                 was_cents=billed, now_cents=right)
-        if to_cents(order["charged"]) != right:
-            db.set_charged(order["order_id"], right / 100)
+            billed = right
+        if to_cents(order["charged"]) != billed:
+            db.set_charged(order["order_id"], billed / 100)
+            did("corrected_charged", order=order["order_id"], was=order["charged"], now=billed / 100)
 
 
 if __name__ == "__main__":
