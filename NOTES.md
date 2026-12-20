@@ -1,6 +1,6 @@
 # Notes
 
-**State:** the service is fixed, `data/` is repaired, and 103 tests pass. **One open point:** 218 old orders still have amounts 1 to 4 cents below the price list, on purpose (section 5). Progress is tracked in [ASSESSMENT_PLAN.md](ASSESSMENT_PLAN.md).
+**State:** the service is fixed, `data/` is repaired, and 103 tests pass. **One difference remains on purpose:** 218 old orders are billed 1 to 4 cents less than their total (section 5). Progress is tracked in [ASSESSMENT_PLAN.md](ASSESSMENT_PLAN.md).
 
 ## 1. What we had to respect
 
@@ -71,9 +71,11 @@ Also seen: a reference can be used again after a refusal or a wait, but not afte
 
 **Decisions about customers' money**
 
-- **218 old orders are billed 1 to 4 cents too little (2.85 in total). We do not collect it.** The mistake was ours, and we do not take more money from customers afterwards for a few cents. These orders stay exactly as they were on both sides, and the repair lists them.
-  - **What this leaves open.** The README says the bill is the order's total and that the prices apply to existing orders too. For these orders that is not so: 185 totals are below the price list, and on 37 `charged` differs from the bill by a cent or so. Orders 1017 and 1267 from complaint 3 are among them. New orders are right.
-  - **Alternatives:** correcting only our own records, without moving money, or also raising the bills. The repair can be extended to either and run again.
+- **218 old orders are billed 1 to 4 cents too little (2.85 in total). We do not collect it.** The mistake was ours, and we do not take more money from customers afterwards for a few cents.
+  - **What we corrected:** only our own records. The totals and line totals now follow the price list (185 orders), and `charged` shows what was really billed (37 orders). No bill, payment or refund was changed for these orders.
+  - **What remains:** the bill is lower than the total by 1 cent on 160 orders, 2 cents on 51, 3 cents on 5 and 4 cents on 2. Order 1017 costs 24.84 and was billed 24.82; order 1267 costs 19.99 and was billed 19.98. So for these old orders, the README's rule that the bill equals the total is not met, and finance will see 2.85 less billed than sold. Nobody has paid too much.
+  - **Rejected:** raising the bills, which follows the README to the letter but charges 218 orders again without asking the customers. Also leaving our records wrong: then the price list, the report and `charged` would not be right either.
+  - The repair lists these orders each time it runs.
 - **Two credit balances above 25.00** (`cust-0114` 30.00, `cust-0128` 40.00) **stay.** Taking back an apology harms the customer, and neither a complaint nor the README clearly asks for it. New credit for them is refused.
 
 ## 6. Old data: method and effect
@@ -83,8 +85,8 @@ Also seen: a reference can be used again after a refusal or a wait, but not afte
 1. releases reserved stock that belongs to no order
 2. cancels the second order of a duplicate purchase
 3. cancels and refunds provider orders that no confirmed order of ours uses
-4. finds confirmed orders without a matching live provider order, and orders billed too little; it lists both and leaves them alone
-5. recalculates the prices of all other orders, also cancelled ones
+4. finds confirmed orders without a matching live provider order; it lists them and does not touch their bills
+5. recalculates the prices of every order, also cancelled ones
 6. lowers bills that are too high to the order's total, and sets `charged` to what is billed. It never raises a bill
 
 **Result on the real data** (checked by a separate script with its own price calculation):
@@ -97,6 +99,8 @@ Also seen: a reference can be used again after a refusal or a wait, but not afte
 | Customers who paid more than their orders cost | 51 | 0 |
 | Bills that are too high | 19 | 0 |
 | Bills that are too low (left on purpose) | 220 | 218 |
+| Wrong totals in our records | 208 | 0 |
+| Orders where `charged` is not what was billed | 37 | 0 |
 | Billed in total | 10,047.42 | 8,720.16 |
 
 | Money returned, to 51 customers | Orders | Amount |
@@ -106,9 +110,9 @@ Also seen: a reference can be used again after a refusal or a wait, but not afte
 | Mug deal | 19 | 135.00 |
 | **Total** | | **1,327.26** |
 
-The two other low bills belonged to duplicates that are now cancelled. The totals of two cancelled orders (1081, 1271) were corrected too, without moving money. The daily report for 3 November now says 71 orders and 1,427.66.
+The two other low bills belonged to duplicates that are now cancelled. The totals of two cancelled orders (1081, 1271) were corrected too, without moving money. The daily report for 3 November now says 71 orders and 1,428.03.
 
-Before the run we rehearsed it in a fresh copy of the project. The real run produced exactly the same files, and a second run changed nothing. No order needed a person to decide. `data/provider-state.json` was changed only through the provider's own calls. `data/service.log` got new lines describing each change.
+It was done in two approved steps: first the refunds and releases, then the local corrections for the 218 orders. During the second step, the provider's file did not change by a single byte. One run from the original data gives the same records. Each step was rehearsed in a fresh copy of the project first; the real run produced exactly the same database and provider file, and a second run changed nothing. The repair also put right four weeks of wrong data that we generated with the original service. No order needed a person to decide. `data/provider-state.json` was changed only through the provider's own calls. `data/service.log` got new lines describing each change.
 
 The provider here is a sandbox, so its refunds exist only in that file. Against the real provider, the same calls would move real money.
 
@@ -156,7 +160,7 @@ The original tests passed despite the bugs because they checked too little. For 
 
 ## 10. Changes from the plan
 
-The changes, with reasons, are in section 8 of the plan. The two most important: no bill is raised for old orders, and three timeouts now end in a refund and a 503, where the plan had us answer 201 after a lookup.
+The changes, with reasons, are in section 8 of the plan. The two most important: no bill is raised for old orders (only our own records are corrected), and three timeouts now end in a refund and a 503, where the plan had us answer 201 after a lookup.
 
 ## 11. Final validation
 
@@ -166,8 +170,8 @@ Done on 20 December 2026, after the last code change: 103 tests passed, the repa
 |---|---|---|
 | 1. Charged twice | Fixed | Refunded |
 | 2. "Failed", but charged | Fixed | Refunded |
-| 3. Wrong totals | Fixed | **Not corrected** where the customer paid too little (218 orders) |
+| 3. Wrong totals | Fixed | Our records corrected. 218 bills stay 1 to 4 cents too low, on purpose |
 | 4. Mug deal | Fixed | Refunded |
 | 5. Out of stock | Fixed | Stock released |
 | 6. Lunchtime failures | Fixed | Nothing to repair |
-| 7. Daily report | Fixed | Right number of orders; revenue still contains the small differences from 3 |
+| 7. Daily report | Fixed | Right: 71 orders and 1,428.03 for 3 November |

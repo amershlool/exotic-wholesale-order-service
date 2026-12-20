@@ -18,9 +18,9 @@ The single place for phases, gates, progress and test tracking. Findings, causes
 | P6 Regression and integration testing | G12 | 3 min | PASSED |
 | P7 Historical data reconciliation and repair | G13, G14, G15 | 12 min | PASSED |
 | P8 Full-system testing and final validation | G16 | 3 min | PASSED |
-| P9 Documentation and submission | G17, G18 | 3 + 20 min | BLOCKED (one audit point open; G18 is the candidate's) |
+| P9 Documentation and submission | G17, G18 | 3 + 20 min | IN PROGRESS (G17 passed; G18 is the candidate's) |
 
-**Next action:** the candidate decides about the 218 underbilled old orders (Q-02), then records the video and submits (G18).
+**Next action:** the candidate records the video, saves `AI-LOG` and submits (G18, checklist in section 11).
 
 ### Time
 
@@ -38,22 +38,22 @@ The gates need 58 minutes, which just fits the earlier start. The later start le
 
 ## 2. Requirements register
 
-Sources are sections of `README.md` unless stated. Priority: P0 = money, order integrity or mandatory deliverable; P1 = required; P2 = optional. PASSED means proven by the gate's tests. The five FAILED requirements are met by the service and by every other order. They are not met for 218 old orders that were left unchanged on purpose.
+Sources are sections of `README.md` unless stated. Priority: P0 = money, order integrity or mandatory deliverable; P1 = required; P2 = optional. PASSED means proven by the gate's tests. The three FAILED requirements are met by the service for every new order. They are not fully met for 218 old orders, whose bills stay 1 to 4 cents below the total on purpose.
 
 ### Functional, business and technical
 
 | ID | Requirement | Source | Pri | Issues / gates | Verification | Acceptance criteria | Status |
 |---|---|---|---|---|---|---|---|
-| FR-01 | Fix the service so none of the complaints can happen again; every listed complaint is resolved | Your task 1 | P0 | C-01 to C-07 / G4 to G8, G17 | Regression test per complaint | Each complaint has a passing test and repaired data. **Not met for 218 old orders, by the candidate's decision (Q-02)** | FAILED |
+| FR-01 | Fix the service so none of the complaints can happen again; every listed complaint is resolved | Your task 1 | P0 | C-01 to C-07 / G4 to G8, G17 | Regression test per complaint | Each complaint has a passing test and repaired data. **In part: 218 old bills stay up to 4 cents below the total, by the candidate's decision (Q-02)** | FAILED |
 | BR-01 | One customer plus one `request_id` is one purchase: one order, paid once, however often it arrives | Orders | P0 | C-01, C-02, B-01 / G5, G10 | T-05 to T-10, T-21 | At most one live provider order per purchase in every timeout pattern | PASSED |
 | BR-02 | A repeated request returns the same order with 200 instead of 201 | Orders | P1 | C-01 / G5 | Existing test, T-07 | Same `order_id`, status 200 | PASSED |
 | BR-03 | Two customers with the same `request_id` are two purchases | Orders | P0 | E-03 / G5 | Existing test, T-10 | Two orders, two provider references | PASSED |
 | BR-04 | Same customer and `request_id` with a different cart gets 409 | Orders | P1 | B-02 / G11 | T-22 | 409; original order and provider unchanged | PASSED |
 | BR-05 | A quantity is between 1 and 1,000 | Orders | P1 | B-03 / G11 | T-23 | 1 and 1,000 accepted; 0 and 1,001 refused, also when split over lines | PASSED |
 | BR-06 | A product listed twice is one line with quantities added | Orders | P1 | B-03 / G11 | Existing test, T-22, T-23 | One merged line in price and order | PASSED |
-| BR-07 | One provider order per order, same items, billed the order's total in cents | Orders | P0 | C-01, C-03 / G4, G5 | T-04, T-05 | Provider items and cents equal ours. **Not met for 218 old orders, by the candidate's decision (Q-02)** | FAILED |
+| BR-07 | One provider order per order, same items, billed the order's total in cents | Orders | P0 | C-01, C-03 / G4, G5 | T-04, T-05 | Provider items and cents equal ours. **In part: 218 old bills stay up to 4 cents below the total, by the candidate's decision (Q-02)** | FAILED |
 | BR-08 | Every confirmed order has exactly one live provider order, and the reverse | Orders | P0 | C-01, C-02, B-01 / G5, G10, G14, G15 | T-05 to T-10, T-29, reconciliation | One-to-one match both ways | PASSED |
-| BR-09 | `charged` is what the provider has billed | Orders | P0 | B-05 / G5, G9, G14 | T-04, T-18, T-29 | `charged` equals provider cents / 100 for every order. **Not met for 218 old orders, by the candidate's decision (Q-02)** | FAILED |
+| BR-09 | `charged` is what the provider has billed | Orders | P0 | B-05 / G5, G9, G14 | T-04, T-18, T-29 | `charged` equals provider cents / 100 for every order | PASSED |
 | BR-10 | Nobody ends up having paid more than their orders cost | Orders | P0 | C-01 to C-04 / G4, G5, G14 | T-29, per-customer check | Billed ≤ order cost for every customer | PASSED |
 | BR-11 | Cancelling cancels at the provider and gives the money back | Orders | P0 | S-01 / G9 | Existing tests, T-18, T-19 | Provider cancelled, billed 0, stock back | PASSED |
 | BR-12 | Orders are never deleted; one that should not exist is cancelled | Orders | P0 | B-01 / G14 | T-29 | Row count unchanged by the repair | PASSED |
@@ -69,7 +69,7 @@ Sources are sections of `README.md` unless stated. Priority: P0 = money, order i
 | BR-22 | Teaspoons: each full set of three costs 3.00, the rest normal price | Prices | P1 | G4 | Existing tests | Four cost 4.20 | PASSED |
 | BR-23 | Mugs: one free per three across sizes, the cheapest ones free | Prices | P0 | C-04 / G4 | T-02, T-03 | Six: two free; five: one free; cheapest free across lines | PASSED |
 | BR-24 | `unit_price` is the table price; `line_total` after deals; total is the sum; whole cents | Prices | P0 | C-03 / G4 | T-01 to T-04 | No fractional cents; total equals sum of lines | PASSED |
-| BR-25 | These prices also apply to orders already in the database | Prices | P0 | C-03, C-04 / G14 | T-29 | All old orders recalculated, also cancelled ones. **Not met for 218 old orders, by the candidate's decision (Q-02)** | FAILED |
+| BR-25 | These prices also apply to orders already in the database | Prices | P0 | C-03, C-04 / G14 | T-29 | All old orders recalculated, also cancelled ones | PASSED |
 | BR-26 | Daily report: confirmed orders placed that date; `orders`, `revenue`, `units_sold` | The daily report | P1 | C-07 / G8 | T-17 | Cancelled orders absent from all three values | PASSED |
 | TR-01 | API paths and field names unchanged; money is a number like 19.99 | Keep these as they are | P0 | All / G12, G16 | Compare the API's OpenAPI paths and response fields with the original | No difference | PASSED |
 | TR-02 | `uv run uvicorn app.main:app` starts on an empty and an existing database | Keep these as they are | P0 | G16 | Start it on both, on copies | Both answer requests | PASSED |
@@ -89,7 +89,7 @@ Sources are sections of `README.md` unless stated. Priority: P0 = money, order i
 | RS-05 | `AI-LOG` is made by the candidate by hand; the AI does not write or retell it | AI-LOG | P0 | G18 | Candidate confirms | Not created by Claude | IN PROGRESS |
 | TS-01 | Add tests for what is fixed | Your task 3 | P0 | G4 to G12, G14 | `uv run pytest` | Every fixed issue has a test that failed before the fix | PASSED |
 | TS-02 | Tests never touch `data/` | If you're new to Python | P0 | G12 | Checksums of `data/` around a test run | Unchanged | PASSED |
-| DR-01 | Put right what is already wrong, in `app/repair.py`, for every order with the same problem | Your task 2 | P0 | C-01 to C-05, B-01, B-05 / G13 to G15 | T-25 to T-30, reconciliation | All checks in section 7 hold. **Not met for 218 old orders, by the candidate's decision (Q-02)** | FAILED |
+| DR-01 | Put right what is already wrong, in `app/repair.py`, for every order with the same problem | Your task 2 | P0 | C-01 to C-05, B-01, B-05 / G13 to G15 | T-25 to T-30, reconciliation | All checks in section 7 hold. **In part: 218 old bills stay up to 4 cents below the total, by the candidate's decision (Q-02)** | FAILED |
 | DR-02 | The repair works on the files named by the three variables | The repair | P0 | G14 | As TR-04 | As TR-04 | PASSED |
 | DR-03 | Safe to run twice | The repair | P0 | G14, G15 | T-30, T-31 | Second run changes no order, bill or hold | PASSED |
 | DR-04 | Must work on a second week with the same problems in other orders; no fixed order numbers | The repair | P0 | G14 | T-25 to T-29 build their own data; search the code for numbers | No order numbers or names in the code | PASSED |
@@ -116,7 +116,7 @@ Sources are sections of `README.md` unless stated. Priority: P0 = money, order i
 
 ## 3. Issue register
 
-Evidence comes from the scratch-copy analysis: reading `orders.db`, `provider-state.json` and `service.log`, and calling the sandbox and the API with an empty in-memory provider. **Status now:** the service part of C-01 to C-07, B-01 to B-05 and S-01 to S-06 is PASSED, with the edge cases. The data part is PASSED for C-01, C-02, C-04, C-05 and B-01. For C-03 and B-05 it is FAILED for the 218 old orders left unchanged (Q-02). O-01 is partly covered (see deviations); O-02 and O-03 are NOT STARTED and not planned.
+Evidence comes from the scratch-copy analysis: reading `orders.db`, `provider-state.json` and `service.log`, and calling the sandbox and the API with an empty in-memory provider. **Status now:** the service part of C-01 to C-07, B-01 to B-05 and S-01 to S-06 is PASSED, with the edge cases. The data part is PASSED for C-01, C-02, C-04, C-05 and B-01. It is also PASSED for B-05. For C-03 our records are PASSED, and the bills of 218 old orders are FAILED on purpose (Q-02). O-01 is partly covered (see deviations); O-02 and O-03 are NOT STARTED and not planned.
 
 ### 3.1 The seven complaints (confirmed bugs)
 
@@ -253,7 +253,7 @@ Evidence comes from the scratch-copy analysis: reading `orders.db`, `provider-st
 | P6 | Everything works together | TS-01, TS-02, TR-01 | Full test run | P4, P5 PASSED | G12 PASSED | Hidden interaction | PASS | PASSED |
 | P7 | Old data is correct, with proof | DR-01 to DR-05, CD-01, CD-02 | `app/repair.py`, repaired `data/` | P6 PASSED | G13 to G15 PASSED | Real money | PASS | PASSED |
 | P8 | The service works on repaired data | TR-02, DR-05 | Recorded check | P7 PASSED | G16 PASSED | Late defect | PASS | PASSED |
-| P9 | Complete, accurate submission | DC-*, SB-* | Notes, video, links | P8 PASSED, or gaps stated | G17, G18 PASSED | Time | BLOCKED | BLOCKED |
+| P9 | Complete, accurate submission | DC-*, SB-* | Notes, video, links | P8 PASSED, or gaps stated | G17, G18 PASSED | Time | Open | IN PROGRESS |
 
 ## 5. Gates
 
@@ -391,25 +391,25 @@ Each gate also runs the **whole** test suite at its end, so an earlier gate cann
 - **Tasks:** run the official command once; check; run it again; check again.
 - **Deliverables:** repaired `data/`. **Tests:** reconciliation after each run.
 - **Exit:** result equals the scratch result; all checks in section 7 hold; the second run changes nothing; `data/original/` unchanged.
-- **Checksums (MD5) the real run must produce,** as in the rehearsal: `orders.db` `6f3eee345e63225a283ba089a9c0c659`, `provider-state.json` `60c9fdfc83142aa181b6fa867174c510`. The log differs, because it contains the time.
+- **Checksums (MD5) the real run must produce,** as in the rehearsal: `orders.db` `6f3eee345e63225a283ba089a9c0c659` (second step: `5ee652ad7753ab4d1e8bfc7cb0c0a444`), `provider-state.json` `60c9fdfc83142aa181b6fa867174c510` (second step: the same). The log differs, because it contains the time.
 - **Evidence:** output of both runs. **Dependencies and risks:** if anything differs, stop, mark FAILED and restore from the backup with the candidate's approval. **Time:** 2 min. **Decision:** PASS.
-- **Result:** 20 Dec 18:11. The candidate approved actions A, B, C, E and F, without D. Checksums equal the rehearsal's; 218 excluded orders identical to the original; no bill raised; second run changed nothing (section 8, entries 21 and 22).
+- **Result:** 20 Dec 18:11. The candidate approved actions A, B, C, E and F, without D. Checksums equal the rehearsal's; 218 excluded orders identical to the original; no bill raised; second run changed nothing (section 8, entries 21 and 22). 18:17, second step, approved separately: local records of the 218 orders corrected, provider file byte-identical (entries 24 and 25).
 
 ### G16 Full system on repaired data (P8): PASSED
 - **Objective and scope:** use the real service the way the employer will, on copies, so no test orders enter `data/`.
 - **Requirements and issues:** TR-01, TR-02, DR-05; C-01 to C-07. **Entry:** G15 PASSED.
 - **Tasks:** start it on an empty and on a repaired database; read the named orders; report for 3 November; order, repeat, cancel; full test suite.
 - **Deliverables:** recorded check. **Tests:** whole suite and the manual calls.
-- **Exit:** both starts work; 3 November shows 71 orders and 1,427.66 (1,428.03 before D was excluded); the named orders are right, except 1017 and 1267, which are excluded with D; suite has 0 failed.
+- **Exit:** both starts work; 3 November shows 71 orders and 1,428.03; the named orders are right. 1017 and 1267 have the right total, and `charged` shows the lower bill; suite has 0 failed.
 - **Evidence:** responses and output. **Dependencies and risks:** stop the service afterwards. **Time:** 3 min. **Decision:** PASS.
-- **Result:** 20 Dec 18:12. Section 8, entry 23.
+- **Result:** 20 Dec 18:12 and, after the second step, 18:18. Section 8, entries 23 and 26.
 
-### G17 Completeness audit and notes (P9): BLOCKED
+### G17 Completeness audit and notes (P9): PASSED
 - **Objective and scope:** nothing is missing or overstated.
 - **Requirements and issues:** every ID in this file, in particular FR-01, RS-01 to RS-05, DC-01 to DC-03. **Entry:** G16 PASSED, or the gaps are stated.
 - **Tasks and exit criteria (all must be true):**
   - [x] Every README requirement has a recorded outcome
-  - [ ] All seven complaints are resolved in code and data. **Open:** complaint 3 is resolved for new orders, but 218 old orders still have the wrong amounts, among them 1017 and 1267 from the complaint
+  - [x] All seven complaints are addressed in code and data. **Exception, on purpose:** 218 old bills stay 1 to 4 cents too low, among them 1017 and 1267 from complaint 3
   - [x] Every other confirmed bug is fixed, or justified as unresolved
   - [x] Every mandatory gate has real evidence
   - [x] Regression and full-system results are recorded as they happened
@@ -418,7 +418,8 @@ Each gate also runs the **whole** test suite at its end, so an earlier gate cann
   - [x] The submission files are ready, with no debug code, secrets or stray files
   - [x] `provider/`, `README.md`, `pyproject.toml`, `uv.lock` and `data/original/` are unchanged
 - **Deliverables:** final `NOTES.md`. **Tests:** full suite after the last change. **Evidence:** checksums and output.
-- **Dependencies and risks:** must end by 1:40. **Time:** 3 min. **Decision:** BLOCKED: one point needs the candidate's final decision (Q-02).
+- **Dependencies and risks:** must end by 1:40. **Time:** 3 min. **Decision:** PASS, with the exception above recorded.
+- **Result:** 20 Dec 18:19. Protected files unchanged since the first commit; no debug code or order numbers in `app/`; results in section 8.
 
 ### G18 Video, AI-LOG and submission (P9, the candidate): NOT STARTED
 - **Objective and scope:** submit on time. Reserved time; no coding.
@@ -430,7 +431,7 @@ Each gate also runs the **whole** test suite at its end, so an earlier gate cann
 
 ## 6. Planned tests
 
-All PASSED on 20 December 2026 (103 tests in total, with the 27 original ones unchanged). T-29 now also checks that underbilled orders stay untouched and that no bill is raised. Tests for bugs were run against the old code first and failed there. Tests of rules that already held passed before and after. They are in `tests/test_pricing.py` (T-01 to T-04), `tests/test_provider_failures.py` (T-04 to T-16), `tests/test_customers_and_reports.py` (T-17, T-24), `tests/test_order_rules.py` (T-09, T-18 to T-23), `tests/test_orders.py` (T-18) and `tests/test_repair.py` (T-25 to T-31).
+All PASSED on 20 December 2026 (103 tests in total, with the 27 original ones unchanged). T-29 now also checks that underbilled orders are corrected only on our side and that no bill is raised. Tests for bugs were run against the old code first and failed there. Tests of rules that already held passed before and after. They are in `tests/test_pricing.py` (T-01 to T-04), `tests/test_provider_failures.py` (T-04 to T-16), `tests/test_customers_and_reports.py` (T-17, T-24), `tests/test_order_rules.py` (T-09, T-18 to T-23), `tests/test_orders.py` (T-18) and `tests/test_repair.py` (T-25 to T-31).
 
 | ID | Checks | Issue | Gate |
 |---|---|---|---|
@@ -468,7 +469,7 @@ All PASSED on 20 December 2026 (103 tests in total, with the 27 original ones un
 
 ## 7. Historical data: expected and actual result
 
-The expected numbers were calculated read-only before the repair existed and include action D. The actual ones are from the repaired `data/`, without D. The order numbers are evidence only and never go into the code.
+The expected numbers were calculated read-only before the repair existed and include action D. The actual ones are from the repaired `data/`, where D was done only in our own records. The order numbers are evidence only and never go into the code.
 
 | Check | Before | Expected with D | Actual |
 |---|---|---|---|
@@ -477,7 +478,7 @@ The expected numbers were calculated read-only before the repair existed and inc
 | Holds | 22 | 0 | 0 |
 | Purchases with more than one confirmed order | 3 | 0 | 0 |
 | Live provider orders without a confirmed order | 54 | 0 | 0 |
-| Wrong totals | 208 | 0 | 185 |
+| Wrong totals | 208 | 0 | 0 |
 | Confirmed orders billed differently from the correct total | 239 | 0 | 218, all too low |
 | Customers billed more than their orders will cost after the repair | 51 | 0 | 0 |
 | Total billed | 10,047.42 | 8,723.01 | 8,720.16 |
@@ -525,6 +526,9 @@ Only things that really happened.
 | 21 | 18:10 | Rehearsal without D in a fresh clone: suite, repair twice, rollback | Clone | **103 passed**; 218 orders identical to the original; all others equal to the approved preview; second run identical; rollback complete |
 | 22 | 18:11 | G15: `uv run python -m app.repair` twice | **Original `data/`** | 10,047.42 to 8,720.16; 434 / 434; 0 reservations; 0 bills raised; checksums equal the rehearsal's |
 | 23 | 18:12 | G16: `uv run uvicorn app.main:app` on a copy of the repaired data and on an empty database; `uv run pytest -q` | Copy and project | All calls answered as required; **103 passed** |
+| 24 | 18:15 | Suite after adding the local correction (the 5 changed tests failed before it) | Project | **103 passed** |
+| 25 | 18:17 | Local correction: rehearsal in a fresh clone, one run from the original data, two newly generated weeks (98 and 92 orders), then the **original `data/`** | Clone, copies, project | Each of the 218 orders checked: 185 totals, 202 line totals and 37 `charged` values changed; provider file byte-identical; 0 provider actions; second runs identical; checksums equal the rehearsal's |
+| 26 | 18:18 | `uv run uvicorn app.main:app` on a copy of `data/` and on an empty database; `uv run pytest -q` | Copy and project | 3 November: 71 orders, 1,428.03; all calls answered as required; **103 passed** |
 
 **Deviations from plan**
 
@@ -533,10 +537,10 @@ Only things that really happened.
 | Look the order up after every timeout and answer 201 if it exists (G5) | Resend with the same reference. After three timeouts, cancel and refund what was created, then 503 | An original test and the README ask for 503 after three tries. "Failed" must also mean "not billed" |
 | Remember the wait in memory (G7) | Stored in a small new table, `provider_wait` | Survives a restart and works across processes; covers half of O-01 |
 | A separate lock per purchase was left open (G10) | One lock for all new orders | Also prevents calling the provider during another order's wait. Cost: orders are created one at a time |
-| The repair corrects all wrong bills (G14, G15) | Orders billed too little are left unchanged on both sides and listed | The candidate's decision: collect nothing extra (Q-02) |
+| The repair corrects all wrong bills (G14, G15) | Bills that are too low stay. Only our own records are corrected, and the orders are listed | The candidate's decision: collect nothing extra (Q-02) |
 | Credit field limited to 1,000 | Limit removed, the 25.00 rule answers instead | Credit of 5,000 must get 409, not 422 |
 
-**Failed or blocked now:** G17, one audit point: complaint 3 in the old data.
+**Failed or blocked now:** no gate.
 
 ## 9. Conflicts, questions and assumptions
 
@@ -545,7 +549,7 @@ Only things that really happened.
 | ID | Question | Proposal | Needed by |
 |---|---|---|---|
 | Q-01 | When did the 120 minutes officially start? | **Open:** to be taken from the invitation email, which only the candidate can see. 17:08 is used until then | Now |
-| Q-02 | May the repair raise 218 bills by 1 to 4 cents (2.85 in total)? | **Answered: no.** The 218 orders stay unchanged on both sides. **Conflict with the README**, which says to bill the order's total, applies the prices to existing orders, and asks for every complaint to be resolved. Two ways to close it: correct only our own records (no money moves; `charged` becomes what is billed), or also raise the bills | Before submission |
+| Q-02 | May the repair raise 218 bills by 1 to 4 cents (2.85 in total)? | **Answered: no,** but our own records are corrected. **Remaining conflict with the README:** it says to bill the order's total; for these orders the bill stays lower. Nobody has paid too much, and `charged` shows the real bill | Done |
 | Q-03 | What about the two credit balances above 25.00? | **Answered:** unchanged. The repair only lists them | Done |
 | Q-04 | GitHub repository or zip? | **Answered:** local Git commits, no push unless asked. With Git, the README asks to commit along the way, so decide before G4 | G4 |
 | Q-05 | Does the assessment email add anything to the README? | Assume no | Now |
@@ -586,3 +590,39 @@ Done on 20 December 2026, about 17:45, with a script and by reading the README s
 | File links and line numbers point to the code described | Yes |
 | Figures in `NOTES.md` match section 7 | Yes |
 | File checksums before and after planning | Only `ASSESSMENT_PLAN.md` and `NOTES.md` were added; nothing else changed |
+
+## 11. G18 checklist for the candidate
+
+All NOT STARTED. Stop all other work at 1:40.
+
+**Before recording**
+- [ ] Official start time checked in the invitation email
+- [ ] Section 5 of `NOTES.md` read: the reasons there are ones you agree with and can explain
+- [ ] `uv run pytest` run once yourself: 103 passed
+
+**Video (2 to 5 minutes, your own voice, aim for 4)**
+
+| Time | Show | Say, in your own words |
+|---|---|---|
+| 0:00 | `evidence/complaints.md` | The shop charged people twice, got prices wrong and refused orders. The provider's documentation was wrong about timeouts |
+| 0:30 | `app/provider_client.py`: `place_order`, `create`, `leave_nothing_behind` | A timeout means "unknown". Every try uses the same reference, so it cannot bill twice. If we say it failed, we first refund and release everything. If the provider asks us to wait, everybody waits |
+| 1:30 | `app/pricing.py` | Whole cents, because 19.99 is not exact in a computer. Percent off per unit. One free mug in every three, the cheapest first |
+| 2:00 | `app/orders.py`: the lock | Two identical requests at the same moment made two orders. It happened three times |
+| 2:20 | `app/repair.py`: `main` | It sets final values, not changes, so it is safe to run twice. 1,327.26 went back to 51 customers |
+| 3:10 | `NOTES.md`, section 5 | We did not collect 2.85 from 218 orders billed a few cents too low. Our records are right, and the notes say what stays open |
+| 3:40 | The test result | 103 tests; those for bugs failed on the old code first. Worry: the lock works in one running copy of the service |
+
+- [ ] Final code, what was wrong and changed, and the decisions are all in it
+- [ ] Played back: sound, readable text, 2 to 5 minutes
+- [ ] Uploaded; the link opens in a private window
+
+**AI-LOG (by hand, not by the AI)**
+- [ ] Every conversation exported into a folder called `AI-LOG`, the preparation session included
+- [ ] First and last message are there
+- [ ] No passwords or private data in it
+- [ ] Committed: `git add AI-LOG`, then `git commit -m "Add AI conversation"`
+
+**Submit**
+- [ ] Pushed to your own GitHub repository (keeps the commit history, which the README asks to see), or zipped without `.venv`
+- [ ] Both links open for someone who is not signed in as you
+- [ ] Both links pasted in the form before 2:00
