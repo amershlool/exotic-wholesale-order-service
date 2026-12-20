@@ -1,6 +1,6 @@
 # Notes
 
-**State of this document: analysis only.** No fix has been written, no repair has been run, and `data/` is as received. Sections marked "planned" describe intentions. They will be replaced by what was actually done, gate by gate. Progress is tracked in [ASSESSMENT_PLAN.md](ASSESSMENT_PLAN.md).
+**State:** the service is fixed and tested. The repair is written and tested on copies. It has **not** been run on `data/` yet: that waits for the candidate's approval. Progress is tracked in [ASSESSMENT_PLAN.md](ASSESSMENT_PLAN.md).
 
 ## 1. What we had to respect
 
@@ -36,7 +36,8 @@ The full list, with IDs, is in the plan. The rules that shaped the analysis most
 - **Shop credit has no limit.** `cust-0114` has 30.00 and `cust-0128` has 40.00.
 - **`charged` is copied from our own total**, so it did not show what was billed. It is wrong on 37 confirmed orders.
 
-**Suspected, not yet reproduced:** cancelling ignores the provider's answer, so we might record a refund that did not happen. A crash after billing and before saving would leave an order we do not know about. The plan lists these as S-01 and S-04, with the other suspicions.
+- **Cancelling ignored the provider's answer**, so we could record a refund that did not happen. A test showed it.
+- **A crash after billing and before saving** left a billed order we did not know about. A test showed it.
 
 ## 4. How the provider really behaves
 
@@ -49,64 +50,107 @@ Learned by calling it with an empty in-memory sandbox.
 | A refused order reserves nothing | Products listed before the missing one stay reserved until `release` is called. A timeout can leave this too |
 | The wait applies to that request only | It applies to every new order, and calling early restarts it. Lookups and cancellations are still answered |
 
-Also seen: a reference can be used again after a refusal or a wait; calling exactly at the end of a wait can still be too early.
+Also seen: a reference can be used again after a refusal or a wait, but not after its order was cancelled; calling exactly at the end of a wait can still be too early.
 
 ## 5. Decisions
 
-All are **planned** until their gate has passed.
-
 | Decision | Why | Rejected |
 |---|---|---|
-| One fixed reference per purchase, and a lookup after every timeout | A timeout means "unknown", so we ask before we act. This also recovers from a crash before saving | A new reference per try, as the documentation advises: it caused the double charges |
-| Calculate in whole cents | Exact, with no hidden fractions | Adding rounding to the decimal calculations: easy to get wrong again |
-| Remember the provider's wait for all requests | The provider applies it to all of them | Waiting per request: other customers would restart the wait |
-| Include the fix for simultaneous requests, although it is optional | It really happened, and it charges twice | Only repairing the old pairs |
-| The repair compares both sides with the rules and sets final values | "Set the bill to 24.00" can be repeated safely; "refund 6.00" cannot | Following the log line by line, or using a list of order numbers |
-| Cancel and refund provider orders that no confirmed order of ours uses | Customers were told these failed, or have the same order already | Turning them into orders the customers may no longer want |
-| Keep the earliest of duplicate orders | They are identical, and the first one is the purchase | Deleting one: not allowed |
+| One fixed reference per purchase, used for every try. `duplicate_reference` means an earlier try worked, so we fetch that order | It cannot be billed twice, and it recovers an order after a crash | A new reference per try, as the documentation advises: it caused the double charges |
+| When a purchase fails, cancel and refund anything it left at the provider, release its stock, and only then answer 409 or 503 | "It failed" must be true. Seven customers paid for an order they were told had failed and never got | Answering 201 as soon as a lookup finds the order. This was our first version; an original test and the README ask for 503 after three failed tries |
+| Calculate in whole cents | Exact, with no hidden fractions | Rounding decimals in more places: easy to get wrong again |
+| Store the provider's wait in our database (new table `provider_wait`) | The wait is for all orders. This way a restart or a second copy of the service respects it | Keeping it in memory |
+| Create new orders one at a time, with one lock | Two identical requests cannot both find "no order yet", and nobody calls during another order's wait. The README calls this optional, but it charged three customers twice | A lock per purchase: faster, but more complicated than about 60 orders a day needs |
+| Every call that creates an order counts as one of the three tries, also after a wait | The stricter reading of "up to 3 times" | |
+| The wait blocks new orders, not lookups, releases and cancellations | The provider still answers these, and they do not extend the wait. Refunds should not be delayed | |
+| If the provider refuses a cancellation, answer 503 and keep the order confirmed | Never record a refund that did not happen. It can be tried again | |
+| Credit above the limit gets 409, however large. Parts of a cent get 422 | The README's rule; the old limit of 1,000 per request would have answered 422 | |
+| The repair sets final values and compares both sides | "Set the bill to 24.00" can be repeated safely; "refund 6.00" cannot | Following the log, or a list of order numbers |
+| The repair cancels and refunds provider orders that no confirmed order of ours uses | The customers were told these failed, or already have the order. Three of the seven without an order bought the same cart again within minutes | Turning them into orders the customers may not want |
+| Of duplicate orders, keep the first | They are identical | Deleting one: not allowed |
 
 **Waiting for the candidate's decision:**
 
-- **218 bills that are 1 to 4 cents too low (2.85 in total).** Proposal: correct them. The README says to bill the order's total and applies the prices to existing orders, and complaint 3 reports exactly such a bill.
-- **The two credit balances above 25.00.** Proposal: leave them. Taking back an apology harms the customer, and neither a complaint nor the README clearly asks for it. New credit that would go above 25.00 will be refused.
+- **218 bills that are 1 to 4 cents too low (2.85 in total; at most 0.07 for one customer).** The repair corrects them. The README says to bill the order's total and applies the prices to existing orders, and complaint 3 reports exactly such a bill.
+- **Two credit balances above 25.00** (`cust-0114` 30.00, `cust-0128` 40.00). The repair reports them and changes nothing. Taking back an apology harms the customer, and neither a complaint nor the README clearly asks for it. New credit for them is refused.
 
-## 6. Old data: method and expected effect
+## 6. Old data: method and effect
 
-We rebuilt every request from the log and compared our orders, the provider's orders and the reservations on a scratch copy, without changing any of them. The repair itself is planned to need only our database and the provider, not the log.
+**Method.** The repair reads our database and asks the provider for its orders and reservations. It does not need the log. In this order, it:
 
-| | Now | Expected |
+1. releases reserved stock that belongs to no order
+2. cancels the second order of a duplicate purchase
+3. cancels and refunds provider orders that no confirmed order of ours uses
+4. recalculates every order's prices, also for cancelled orders
+5. lists confirmed orders without a matching live provider order, and leaves them alone
+6. sets every bill to the order's total, and `charged` to what is billed
+
+**Result on a copy of the data** (checked by a separate script with its own price calculation):
+
+| | Before | After |
 |---|---|---|
 | Confirmed orders / live provider orders | 437 / 491 | 434 / 434 |
+| Wrong totals | 208 | 0 |
+| Wrong bills on confirmed orders | 239 | 0 |
 | Reservations | 22 | 0 |
+| Grinders that can be sold | 0 | 8 |
 | Billed in total | 10,047.42 | 8,723.01 |
 
-Expected money returned: 1,136.03 for 54 provider orders we have no order for, 56.23 for 3 duplicates, and 135.00 for mugs. Less the 2.85 above, that is 1,324.41 net.
+| Money | Orders | Amount |
+|---|---|---|
+| Returned: provider orders we have no order for | 54 | 1,136.03 |
+| Returned: second order of a purchase | 3 | 56.23 |
+| Returned: mug deal | 19 | 135.00 |
+| Collected: bills that were too low | 218 | 2.85 |
+| **Net returned, to 51 customers** | | **1,324.41** |
 
-**Verified outcome:** not available yet; the repair is not written.
+No order needed a person to decide. A second run left both files identical, byte for byte. The repair also corrected two weeks of wrong data that we generated with the original service (239 and 237 orders), without a rule violation left.
+
+**On the real data:** not run yet.
 
 ## 7. Files changed
 
-None in the application. Added: `ASSESSMENT_PLAN.md`, requested by the candidate for tracking, and this file.
+| File | Change |
+|---|---|
+| `app/pricing.py` | Whole cents, rounding per unit, the full mug deal |
+| `app/provider_client.py` | Fixed reference, retries, undoing failures, waits, checked cancellations |
+| `app/orders.py` | One order at a time, comparing carts, storing what was billed |
+| `app/db.py` | `charged` from the provider, the wait, the credit limit, functions for the repair |
+| `app/main.py` | `Retry-After`, 409 for another cart or too much credit, limit on combined quantity |
+| `app/reports.py` | Confirmed orders only |
+| `app/repair.py` | The repair |
+| `app/config.py` | Longest wait, safety margin, credit limit |
+| `tests/` | Two files extended, three added; the original tests are unchanged |
+
+`ASSESSMENT_PLAN.md` was added for tracking. Unchanged: `provider/`, `app/catalog.py`, `README.md`, `pyproject.toml`, `uv.lock` and `data/`.
 
 ## 8. Tests and results
 
-| Test run | Result |
+| Check | Result |
 |---|---|
-| The 27 existing tests, on a scratch copy | 27 passed |
-| In this folder | Not run yet: `uv` is not installed here |
+| `uv run pytest`, before any change | 27 passed |
+| `uv run pytest`, now | 99 passed |
+| New tests against the old code | Those for bugs failed, as they should: 12 for prices, 14 for provider failures, 13 for rules, report and credit |
+| Simultaneous identical requests, repeated | 15 of 15 passed |
+| 350 random purchases with a randomly failing provider | Every rule held |
+| API paths and field names compared with the original | Identical |
+| Service started on an empty and on a repaired database | Both work; 3 November shows 71 orders and 1,428.03 |
 
-The existing tests pass despite the bugs because they check too little. For example, the timeout test checks for 201 but never counts the provider's orders.
+The original tests passed despite the bugs because they checked too little. For example, the timeout test checked for 201 but never counted the provider's orders.
 
 ## 9. Limitations and worries
 
-- The planned lock and remembered wait work inside one running service. Several at once would need a shared place for both.
-- 16 purchases from the lunchtime failures never became orders. Nothing was billed, so there is nothing to repair, but those sales were lost.
-- If a confirmed order ever has no matching provider order, the repair will report it, not guess. Our data has no such case.
+- **Several copies of the service:** the lock works inside one. Two copies could still save the same purchase twice in our database. The customer would be billed once, because the reference is the same.
+- **One order at a time:** while we sit out a short wait, other new orders queue for up to a few seconds.
+- **The provider could stop answering while we undo a failure.** The order would stay billed until the customer tries again (which recovers it) or the repair runs. A regular comparison of both sides would catch it.
+- **The repair expects the service to be stopped.** Otherwise it could cancel an order that is just being placed.
+- **Lost sales:** 16 purchases from the lunchtime failures never became orders. Nothing was billed, so there is nothing to repair.
+- **Money is still stored as decimals** in the database. All calculations use whole cents.
 
 ## 10. Changes from the plan
 
-None yet.
+The four changes, with reasons, are in section 8 of the plan. The most important: three timeouts now end in a refund and a 503, where the plan had us answer 201 after a lookup.
 
 ## 11. Final validation
 
-Not done yet.
+Not done yet: it follows the repair of `data/`.

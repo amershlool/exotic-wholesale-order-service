@@ -11,16 +11,16 @@ The single place for phases, gates, progress and test tracking. Findings, causes
 | Phase | Gates | Work time | Status |
 |---|---|---|---|
 | P1 Requirements verification and issue classification | G1 | done | PASSED |
-| P2 Environment set-up and baseline | G2 | 3 min | BLOCKED |
-| P3 Technical investigation and design | G3 | 2 min | IN PROGRESS |
-| P4 Fix the seven complaints | G4, G5, G6, G7, G8 | 23 min | NOT STARTED |
-| P5 Fix additional confirmed bugs | G9, G10, G11 | 9 min | NOT STARTED |
-| P6 Regression and integration testing | G12 | 3 min | NOT STARTED |
-| P7 Historical data reconciliation and repair | G13, G14, G15 | 12 min | NOT STARTED |
+| P2 Environment set-up and baseline | G2 | 3 min | PASSED |
+| P3 Technical investigation and design | G3 | 2 min | PASSED |
+| P4 Fix the seven complaints | G4, G5, G6, G7, G8 | 23 min | PASSED |
+| P5 Fix additional confirmed bugs | G9, G10, G11 | 9 min | PASSED |
+| P6 Regression and integration testing | G12 | 3 min | PASSED |
+| P7 Historical data reconciliation and repair | G13, G14, G15 | 12 min | BLOCKED (G13, G14 passed; G15 waits for approval) |
 | P8 Full-system testing and final validation | G16 | 3 min | NOT STARTED |
 | P9 Documentation and submission | G17, G18 | 3 + 20 min | NOT STARTED |
 
-**Next action:** the candidate reviews this plan, answers section 9, and approves installing `uv` (unblocks G2).
+**Next action:** the candidate approves or changes the itemized repair (G15), and confirms the official start time (Q-01).
 
 ### Time
 
@@ -38,45 +38,45 @@ The gates need 58 minutes, which just fits the earlier start. The later start le
 
 ## 2. Requirements register
 
-Sources are sections of `README.md` unless stated. Priority: P0 = money, order integrity or mandatory deliverable; P1 = required; P2 = optional. All statuses are as of the planning stage.
+Sources are sections of `README.md` unless stated. Priority: P0 = money, order integrity or mandatory deliverable; P1 = required; P2 = optional. PASSED means the gate's tests passed. IN PROGRESS on FR-01, BR-08 to BR-10, BR-25 and DR-05 means: done in the service and on copies, but the real `data/` is not repaired yet.
 
 ### Functional, business and technical
 
 | ID | Requirement | Source | Pri | Issues / gates | Verification | Acceptance criteria | Status |
 |---|---|---|---|---|---|---|---|
-| FR-01 | Fix the service so none of the complaints can happen again; every listed complaint is resolved | Your task 1 | P0 | C-01 to C-07 / G4 to G8, G17 | Regression test per complaint | Each complaint has a passing test and repaired data | NOT STARTED |
-| BR-01 | One customer plus one `request_id` is one purchase: one order, paid once, however often it arrives | Orders | P0 | C-01, C-02, B-01 / G5, G10 | T-05 to T-10, T-21 | At most one live provider order per purchase in every timeout pattern | NOT STARTED |
-| BR-02 | A repeated request returns the same order with 200 instead of 201 | Orders | P1 | C-01 / G5 | Existing test, T-07 | Same `order_id`, status 200 | NOT STARTED |
-| BR-03 | Two customers with the same `request_id` are two purchases | Orders | P0 | E-03 / G5 | Existing test, T-10 | Two orders, two provider references | NOT STARTED |
-| BR-04 | Same customer and `request_id` with a different cart gets 409 | Orders | P1 | B-02 / G11 | T-22 | 409; original order and provider unchanged | NOT STARTED |
-| BR-05 | A quantity is between 1 and 1,000 | Orders | P1 | B-03 / G11 | T-23 | 1 and 1,000 accepted; 0 and 1,001 refused, also when split over lines | NOT STARTED |
-| BR-06 | A product listed twice is one line with quantities added | Orders | P1 | B-03 / G11 | Existing test, T-22, T-23 | One merged line in price and order | NOT STARTED |
-| BR-07 | One provider order per order, same items, billed the order's total in cents | Orders | P0 | C-01, C-03 / G4, G5 | T-04, T-05 | Provider items and cents equal ours | NOT STARTED |
-| BR-08 | Every confirmed order has exactly one live provider order, and the reverse | Orders | P0 | C-01, C-02, B-01 / G5, G10, G14, G15 | T-05 to T-10, T-29, reconciliation | One-to-one match both ways | NOT STARTED |
-| BR-09 | `charged` is what the provider has billed | Orders | P0 | B-05 / G5, G9, G14 | T-04, T-18, T-29 | `charged` equals provider cents / 100 for every order | NOT STARTED |
-| BR-10 | Nobody ends up having paid more than their orders cost | Orders | P0 | C-01 to C-04 / G4, G5, G14 | T-29, per-customer check | Billed ≤ order cost for every customer | NOT STARTED |
-| BR-11 | Cancelling cancels at the provider and gives the money back | Orders | P0 | S-01 / G9 | Existing tests, T-18, T-19 | Provider cancelled, billed 0, stock back | NOT STARTED |
-| BR-12 | Orders are never deleted; one that should not exist is cancelled | Orders | P0 | B-01 / G14 | T-29 | Row count unchanged by the repair | NOT STARTED |
-| BR-13 | No stock at the provider: refuse with 409 | Orders | P1 | C-05 / G6 | Existing test, T-11 | 409, no order saved | NOT STARTED |
-| BR-14 | Nothing stays reserved for a refused order | Orders | P0 | C-05, E-04 / G6 | T-11, T-12 | `list_holds()` empty, stock unchanged | NOT STARTED |
-| BR-15 | Provider unreachable: up to 3 tries for one request, then 503 | Orders | P1 | C-02 / G5 | T-08 | Never more than 3 `create_order` calls; then 503 | NOT STARTED |
-| BR-16 | If asked to wait, do not call again until the wait is over | Orders | P0 | C-06 / G7 | T-13 to T-16 | No "too early" entry in `provider.calls()` | NOT STARTED |
-| BR-17 | Wait of 2 seconds or less: wait, then carry on | Orders | P1 | C-06 / G7 | T-13, T-15 | 201 after the wait | NOT STARTED |
-| BR-18 | Longer wait: 503 at once, `Retry-After` in whole seconds rounded up | Orders | P1 | C-06 / G7 | T-14, T-15 | 503 without delay; 2.1 seconds gives 3 | NOT STARTED |
-| BR-19 | Shop credit never exceeds 25.00; credit that would exceed it gets 409 | Shop credit | P1 | B-04 / G11 | T-24 | 25.00 accepted; 25.01 refused and nothing saved | NOT STARTED |
-| BR-20 | The products, prices and deals stay as they are | Prices; Keep these as they are | P0 | C-03, C-04 / G4 | Catalogue compared with README; file unchanged | `app/catalog.py` unchanged | NOT STARTED |
-| BR-21 | Percent off: per unit, half a cent rounds up, then multiplied | Prices | P0 | C-03 / G4 | T-01 | Green tea: 4.01 for one, 12.03 for three | NOT STARTED |
-| BR-22 | Teaspoons: each full set of three costs 3.00, the rest normal price | Prices | P1 | G4 | Existing tests | Four cost 4.20 | NOT STARTED |
-| BR-23 | Mugs: one free per three across sizes, the cheapest ones free | Prices | P0 | C-04 / G4 | T-02, T-03 | Six: two free; five: one free; cheapest free across lines | NOT STARTED |
-| BR-24 | `unit_price` is the table price; `line_total` after deals; total is the sum; whole cents | Prices | P0 | C-03 / G4 | T-01 to T-04 | No fractional cents; total equals sum of lines | NOT STARTED |
-| BR-25 | These prices also apply to orders already in the database | Prices | P0 | C-03, C-04 / G14 | T-29 | All old orders recalculated, also cancelled ones | NOT STARTED |
-| BR-26 | Daily report: confirmed orders placed that date; `orders`, `revenue`, `units_sold` | The daily report | P1 | C-07 / G8 | T-17 | Cancelled orders absent from all three values | NOT STARTED |
-| TR-01 | API paths and field names unchanged; money is a number like 19.99 | Keep these as they are | P0 | All / G12, G16 | Compare the API's OpenAPI paths and response fields with the original | No difference | NOT STARTED |
-| TR-02 | `uv run uvicorn app.main:app` starts on an empty and an existing database | Keep these as they are | P0 | G16 | Start it on both, on copies | Both answer requests | NOT STARTED |
-| TR-03 | `uv run python -m app.repair` runs the repair | Keep these as they are; Running it | P0 | G14, G15 | Run the exact command | Exit code 0 | NOT STARTED |
-| TR-04 | `ORDERS_DB`, `PROVIDER_STATE`, `SERVICE_LOG` keep working, with `data/` as default | Keep these as they are; The repair | P0 | G14 | Run with the variables pointing to copies | Only the named files change | NOT STARTED |
-| TR-05 | Python 3.12, installed and run through `uv` | Get it running | P0 | G2 | `uv sync`, `uv run pytest` in the project | Baseline shows `27 passed` | BLOCKED |
-| TR-06 | Works with the employer's own copy of the same provider | Keep these as they are | P0 | G5, G12 | Only public provider calls used; `provider/` unchanged | Checksum equal | NOT STARTED |
+| FR-01 | Fix the service so none of the complaints can happen again; every listed complaint is resolved | Your task 1 | P0 | C-01 to C-07 / G4 to G8, G17 | Regression test per complaint | Each complaint has a passing test and repaired data | IN PROGRESS |
+| BR-01 | One customer plus one `request_id` is one purchase: one order, paid once, however often it arrives | Orders | P0 | C-01, C-02, B-01 / G5, G10 | T-05 to T-10, T-21 | At most one live provider order per purchase in every timeout pattern | PASSED |
+| BR-02 | A repeated request returns the same order with 200 instead of 201 | Orders | P1 | C-01 / G5 | Existing test, T-07 | Same `order_id`, status 200 | PASSED |
+| BR-03 | Two customers with the same `request_id` are two purchases | Orders | P0 | E-03 / G5 | Existing test, T-10 | Two orders, two provider references | PASSED |
+| BR-04 | Same customer and `request_id` with a different cart gets 409 | Orders | P1 | B-02 / G11 | T-22 | 409; original order and provider unchanged | PASSED |
+| BR-05 | A quantity is between 1 and 1,000 | Orders | P1 | B-03 / G11 | T-23 | 1 and 1,000 accepted; 0 and 1,001 refused, also when split over lines | PASSED |
+| BR-06 | A product listed twice is one line with quantities added | Orders | P1 | B-03 / G11 | Existing test, T-22, T-23 | One merged line in price and order | PASSED |
+| BR-07 | One provider order per order, same items, billed the order's total in cents | Orders | P0 | C-01, C-03 / G4, G5 | T-04, T-05 | Provider items and cents equal ours | PASSED |
+| BR-08 | Every confirmed order has exactly one live provider order, and the reverse | Orders | P0 | C-01, C-02, B-01 / G5, G10, G14, G15 | T-05 to T-10, T-29, reconciliation | One-to-one match both ways | IN PROGRESS |
+| BR-09 | `charged` is what the provider has billed | Orders | P0 | B-05 / G5, G9, G14 | T-04, T-18, T-29 | `charged` equals provider cents / 100 for every order | IN PROGRESS |
+| BR-10 | Nobody ends up having paid more than their orders cost | Orders | P0 | C-01 to C-04 / G4, G5, G14 | T-29, per-customer check | Billed ≤ order cost for every customer | IN PROGRESS |
+| BR-11 | Cancelling cancels at the provider and gives the money back | Orders | P0 | S-01 / G9 | Existing tests, T-18, T-19 | Provider cancelled, billed 0, stock back | PASSED |
+| BR-12 | Orders are never deleted; one that should not exist is cancelled | Orders | P0 | B-01 / G14 | T-29 | Row count unchanged by the repair | PASSED |
+| BR-13 | No stock at the provider: refuse with 409 | Orders | P1 | C-05 / G6 | Existing test, T-11 | 409, no order saved | PASSED |
+| BR-14 | Nothing stays reserved for a refused order | Orders | P0 | C-05, E-04 / G6 | T-11, T-12 | `list_holds()` empty, stock unchanged | PASSED |
+| BR-15 | Provider unreachable: up to 3 tries for one request, then 503 | Orders | P1 | C-02 / G5 | T-08 | Never more than 3 `create_order` calls; then 503 | PASSED |
+| BR-16 | If asked to wait, do not call again until the wait is over | Orders | P0 | C-06 / G7 | T-13 to T-16 | No "too early" entry in `provider.calls()` | PASSED |
+| BR-17 | Wait of 2 seconds or less: wait, then carry on | Orders | P1 | C-06 / G7 | T-13, T-15 | 201 after the wait | PASSED |
+| BR-18 | Longer wait: 503 at once, `Retry-After` in whole seconds rounded up | Orders | P1 | C-06 / G7 | T-14, T-15 | 503 without delay; 2.1 seconds gives 3 | PASSED |
+| BR-19 | Shop credit never exceeds 25.00; credit that would exceed it gets 409 | Shop credit | P1 | B-04 / G11 | T-24 | 25.00 accepted; 25.01 refused and nothing saved | PASSED |
+| BR-20 | The products, prices and deals stay as they are | Prices; Keep these as they are | P0 | C-03, C-04 / G4 | Catalogue compared with README; file unchanged | `app/catalog.py` unchanged | PASSED |
+| BR-21 | Percent off: per unit, half a cent rounds up, then multiplied | Prices | P0 | C-03 / G4 | T-01 | Green tea: 4.01 for one, 12.03 for three | PASSED |
+| BR-22 | Teaspoons: each full set of three costs 3.00, the rest normal price | Prices | P1 | G4 | Existing tests | Four cost 4.20 | PASSED |
+| BR-23 | Mugs: one free per three across sizes, the cheapest ones free | Prices | P0 | C-04 / G4 | T-02, T-03 | Six: two free; five: one free; cheapest free across lines | PASSED |
+| BR-24 | `unit_price` is the table price; `line_total` after deals; total is the sum; whole cents | Prices | P0 | C-03 / G4 | T-01 to T-04 | No fractional cents; total equals sum of lines | PASSED |
+| BR-25 | These prices also apply to orders already in the database | Prices | P0 | C-03, C-04 / G14 | T-29 | All old orders recalculated, also cancelled ones | IN PROGRESS |
+| BR-26 | Daily report: confirmed orders placed that date; `orders`, `revenue`, `units_sold` | The daily report | P1 | C-07 / G8 | T-17 | Cancelled orders absent from all three values | PASSED |
+| TR-01 | API paths and field names unchanged; money is a number like 19.99 | Keep these as they are | P0 | All / G12, G16 | Compare the API's OpenAPI paths and response fields with the original | No difference | PASSED |
+| TR-02 | `uv run uvicorn app.main:app` starts on an empty and an existing database | Keep these as they are | P0 | G16 | Start it on both, on copies | Both answer requests | PASSED |
+| TR-03 | `uv run python -m app.repair` runs the repair | Keep these as they are; Running it | P0 | G14, G15 | Run the exact command | Exit code 0 | PASSED |
+| TR-04 | `ORDERS_DB`, `PROVIDER_STATE`, `SERVICE_LOG` keep working, with `data/` as default | Keep these as they are; The repair | P0 | G14 | Run with the variables pointing to copies | Only the named files change | PASSED |
+| TR-05 | Python 3.12, installed and run through `uv` | Get it running | P0 | G2 | `uv sync`, `uv run pytest` in the project | Baseline shows `27 passed` | PASSED |
+| TR-06 | Works with the employer's own copy of the same provider | Keep these as they are | P0 | G5, G12 | Only public provider calls used; `provider/` unchanged | Checksum equal | PASSED |
 
 ### Restrictions, testing, repair, documentation and submission
 
@@ -87,13 +87,13 @@ Sources are sections of `README.md` unless stated. Priority: P0 = money, order i
 | RS-03 | No new packages | Keep these as they are | P0 | All gates, G17 | Checksum of `pyproject.toml`, `uv.lock` | Unchanged from start | IN PROGRESS |
 | RS-04 | Where the provider's documentation and the provider disagree, the provider is right | What you have | P1 | G3, G5 to G7 | Findings list in `NOTES.md` | Design follows observed behaviour | IN PROGRESS |
 | RS-05 | `AI-LOG` is made by the candidate by hand; the AI does not write or retell it | AI-LOG | P0 | G18 | Candidate confirms | Not created by Claude | IN PROGRESS |
-| TS-01 | Add tests for what is fixed | Your task 3 | P0 | G4 to G12, G14 | `uv run pytest` | Every fixed issue has a test that failed before the fix | NOT STARTED |
-| TS-02 | Tests never touch `data/` | If you're new to Python | P0 | G12 | Checksums of `data/` around a test run | Unchanged | NOT STARTED |
-| DR-01 | Put right what is already wrong, in `app/repair.py`, for every order with the same problem | Your task 2 | P0 | C-01 to C-05, B-01, B-05 / G13 to G15 | T-25 to T-30, reconciliation | All checks in section 7 hold | NOT STARTED |
-| DR-02 | The repair works on the files named by the three variables | The repair | P0 | G14 | As TR-04 | As TR-04 | NOT STARTED |
-| DR-03 | Safe to run twice | The repair | P0 | G14, G15 | T-30, T-31 | Second run changes no order, bill or hold | NOT STARTED |
-| DR-04 | Must work on a second week with the same problems in other orders; no fixed order numbers | The repair | P0 | G14 | T-25 to T-29 build their own data; search the code for numbers | No order numbers or names in the code | NOT STARTED |
-| DR-05 | The service starts on the repaired data and is usable | The repair | P0 | G16 | Order, repeat, cancel and report on a repaired copy | All answer correctly | NOT STARTED |
+| TS-01 | Add tests for what is fixed | Your task 3 | P0 | G4 to G12, G14 | `uv run pytest` | Every fixed issue has a test that failed before the fix | PASSED |
+| TS-02 | Tests never touch `data/` | If you're new to Python | P0 | G12 | Checksums of `data/` around a test run | Unchanged | PASSED |
+| DR-01 | Put right what is already wrong, in `app/repair.py`, for every order with the same problem | Your task 2 | P0 | C-01 to C-05, B-01, B-05 / G13 to G15 | T-25 to T-30, reconciliation | All checks in section 7 hold | BLOCKED |
+| DR-02 | The repair works on the files named by the three variables | The repair | P0 | G14 | As TR-04 | As TR-04 | PASSED |
+| DR-03 | Safe to run twice | The repair | P0 | G14, G15 | T-30, T-31 | Second run changes no order, bill or hold | PASSED |
+| DR-04 | Must work on a second week with the same problems in other orders; no fixed order numbers | The repair | P0 | G14 | T-25 to T-29 build their own data; search the code for numbers | No order numbers or names in the code | PASSED |
+| DR-05 | The service starts on the repaired data and is usable | The repair | P0 | G16 | Order, repeat, cancel and report on a repaired copy | All answer correctly | IN PROGRESS |
 | DC-01 | `NOTES.md`: what changed, decisions and why, remaining worries | Your task 4 | P0 | Every gate, G17 | Review against README | All three parts present and accurate | IN PROGRESS |
 | DC-02 | Anything done to customers' orders or payments is justified | Your task | P0 | G13 to G15 | Decisions section in `NOTES.md` | Each kind of money change has a reason | IN PROGRESS |
 | DC-03 | State what was left undone and why | Your task | P1 | G17 | Review | Every unfinished item listed | NOT STARTED |
@@ -102,21 +102,21 @@ Sources are sections of `README.md` unless stated. Priority: P0 = money, order i
 | SB-03 | Submit a GitHub repository or shared zip link, plus the video link, in the form | How to submit | P0 | G18 | Open both links signed out | Both open | NOT STARTED |
 | SB-04 | Finish within 2 hours, video included | Your task | P0 | All gates | Clock | Submitted before 2:00 | IN PROGRESS |
 | SB-05 | The candidate can explain the solution on a call | Your task | P0 | Every gate | Short explanation after each gate | Candidate confirms | IN PROGRESS |
-| OP-01 | Make creation safe when two identical requests arrive at the same moment | If you have time | P2 | B-01 / G10 | T-21 | One order, one bill | NOT STARTED |
+| OP-01 | Make creation safe when two identical requests arrive at the same moment | If you have time | P2 | B-01 / G10 | T-21 | One order, one bill | PASSED |
 
 ### The candidate's own instructions (not from the README)
 
 | ID | Instruction | Gates | Status |
 |---|---|---|---|
-| CD-01 | Verified backup, itemized plan, exact impact and scratch tests before original data is touched | G13, G14, G15 | NOT STARTED |
-| CD-02 | No automatic charge for underpayments unless the official requirements are shown to authorize it (Q-02) | G14, G15 | IN PROGRESS |
+| CD-01 | Verified backup, itemized plan, exact impact and scratch tests before original data is touched | G13, G14, G15 | IN PROGRESS |
+| CD-02 | No automatic charge for underpayments unless the official requirements are shown to authorize it (Q-02) | G14, G15 | BLOCKED |
 | CD-03 | Every gate updates this file and `NOTES.md` | All | IN PROGRESS |
 | CD-04 | Do not edit the official `README.md`; preserve the assessment files (also in `CLAUDE.md`) | All, G17 | IN PROGRESS |
-| CD-05 | No implementation, repair, reset or provider mutation until this plan is reviewed | G1 | IN PROGRESS |
+| CD-05 | No implementation, repair, reset or provider mutation until this plan is reviewed | G1 | PASSED |
 
 ## 3. Issue register
 
-Evidence comes from the scratch-copy analysis: reading `orders.db`, `provider-state.json` and `service.log`, and calling the sandbox and the API with an empty in-memory provider. All issues are NOT STARTED unless stated.
+Evidence comes from the scratch-copy analysis: reading `orders.db`, `provider-state.json` and `service.log`, and calling the sandbox and the API with an empty in-memory provider. **Status now:** the service part of C-01 to C-07, B-01 to B-05 and S-01 to S-06 is PASSED, with the edge cases. The data part of C-01 to C-05, B-01 and B-05 is BLOCKED until G15. O-01 is partly covered (see deviations); O-02 and O-03 are NOT STARTED and not planned.
 
 ### 3.1 The seven complaints (confirmed bugs)
 
@@ -246,12 +246,12 @@ Evidence comes from the scratch-copy analysis: reading `orders.db`, `provider-st
 | Phase | Objective and scope | Reqs / issues | Deliverables | Entry criteria | Exit criteria | Main risk | Decision | Status |
 |---|---|---|---|---|---|---|---|---|
 | P1 | Know exactly what is asked and what is wrong | All | This file, first `NOTES.md` | README read | G1 PASSED | Missed requirement | PASS | PASSED |
-| P2 | Official environment works in the project | TR-05 | `.venv`, baseline result | Candidate approves installing `uv` | G2 PASSED | `uv` missing | BLOCKED | BLOCKED |
-| P3 | Design agreed, suspected issues have a test plan | RS-04, S-01 to S-06 | Design in `NOTES.md` | G1 PASSED, plan reviewed | G3 PASSED | Wrong assumption about the provider | Open | IN PROGRESS |
-| P4 | Complaints cannot happen again | C-01 to C-07 | Code and tests | G2, G3 PASSED | G4 to G8 PASSED | Money logic | Open | NOT STARTED |
-| P5 | Other confirmed rule violations fixed | B-01 to B-04, S-01 | Code and tests | G5 PASSED | G9 to G11 PASSED | Breaking P4 work | Open | NOT STARTED |
-| P6 | Everything works together | TS-01, TS-02, TR-01 | Full test run | P4, P5 PASSED | G12 PASSED | Hidden interaction | Open | NOT STARTED |
-| P7 | Old data is correct, with proof | DR-01 to DR-05, CD-01, CD-02 | `app/repair.py`, repaired `data/` | P6 PASSED | G13 to G15 PASSED | Real money | Open | NOT STARTED |
+| P2 | Official environment works in the project | TR-05 | `.venv`, baseline result | Candidate approves installing `uv` | G2 PASSED | `uv` missing | PASS | PASSED |
+| P3 | Design agreed, suspected issues have a test plan | RS-04, S-01 to S-06 | Design in `NOTES.md` | G1 PASSED, plan reviewed | G3 PASSED | Wrong assumption about the provider | PASS | PASSED |
+| P4 | Complaints cannot happen again | C-01 to C-07 | Code and tests | G2, G3 PASSED | G4 to G8 PASSED | Money logic | PASS | PASSED |
+| P5 | Other confirmed rule violations fixed | B-01 to B-04, S-01 | Code and tests | G5 PASSED | G9 to G11 PASSED | Breaking P4 work | PASS | PASSED |
+| P6 | Everything works together | TS-01, TS-02, TR-01 | Full test run | P4, P5 PASSED | G12 PASSED | Hidden interaction | PASS | PASSED |
+| P7 | Old data is correct, with proof | DR-01 to DR-05, CD-01, CD-02 | `app/repair.py`, repaired `data/` | P6 PASSED | G13 to G15 PASSED | Real money | BLOCKED | BLOCKED |
 | P8 | The service works on repaired data | TR-02, DR-05 | Recorded check | P7 PASSED | G16 PASSED | Late defect | Open | NOT STARTED |
 | P9 | Complete, accurate submission | DC-*, SB-* | Notes, video, links | P8 PASSED, or gaps stated | G17, G18 PASSED | Time | Open | NOT STARTED |
 
@@ -269,116 +269,129 @@ Each gate also runs the **whole** test suite at its end, so an earlier gate cann
 - **Exit:** every README section is mapped to a requirement; every requirement and issue has a gate; every complaint is classified.
 - **Evidence:** section 8, entries 1 to 4. **Dependencies and risks:** none. **Time:** done. **Decision:** PASS.
 
-### G2 Environment and baseline (P2): BLOCKED
+### G2 Environment and baseline (P2): PASSED
 - **Objective and scope:** official `uv` workflow working in this folder; no code.
 - **Requirements and issues:** TR-05, RS-03. **Entry:** candidate approves installing `uv`.
 - **Tasks:** install `uv` with the README command; `uv sync`; `uv run pytest`; check that `pyproject.toml`, `uv.lock` and `data/` are unchanged.
 - **Deliverables:** `.venv`. **Tests:** the 27 existing tests.
 - **Exit:** Python 3.12 in use; `27 passed`; checksums unchanged.
 - **Evidence:** command output. **Dependencies and risks:** needs internet; the registered Python 3.12 is broken, so `uv` must fetch its own (it did so on the scratch copy). **Time:** 3 min.
-- **Decision:** BLOCKED: `uv` is not installed and implementation is not yet approved.
+- **Decision:** PASS.
+- **Result:** 20 Dec 17:46 to 17:48. `uv` 0.14.0, Python 3.12.16, `27 passed`, checksums unchanged (section 8, entry 5).
 
-### G3 Design and remaining checks (P3): IN PROGRESS
+### G3 Design and remaining checks (P3): PASSED
 - **Objective and scope:** settle the design before touching code.
 - **Requirements and issues:** RS-04, S-01 to S-06, Q-02 to Q-06. **Entry:** plan reviewed.
 - **Tasks:** done: observe provider behaviour (listed in `NOTES.md`). Remaining: record the candidate's answers; confirm the design for references, waits and locking.
 - **Deliverables:** design decisions in `NOTES.md`. **Tests:** none of its own.
 - **Exit:** every S-item has a test or check; every question is answered or recorded as an assumption.
-- **Evidence:** `NOTES.md` sections 4 and 5. **Dependencies and risks:** G1. **Time:** 2 min. **Decision:** open.
+- **Evidence:** `NOTES.md` sections 4 and 5. **Dependencies and risks:** G1. **Time:** 2 min. **Decision:** PASS.
+- **Result:** 20 Dec 17:48. Design and one refinement recorded in section 8, deviations.
 
-### G4 Pricing and rounding (P4): NOT STARTED
+### G4 Pricing and rounding (P4): PASSED
 - **Objective and scope:** every price matches the README; `app/pricing.py` and the conversion to cents.
 - **Requirements and issues:** BR-07, BR-20 to BR-24; C-03, C-04. **Entry:** G2, G3 PASSED.
 - **Tasks:** calculate in cents; round per unit; free mugs from the cheapest upwards; send exact cents to the provider.
 - **Deliverables:** changed pricing code. **Tests:** T-01 to T-04 and existing pricing tests.
 - **Exit:** every README price example is exact; 4 coffees = 24.84; 6 medium mugs = 24.00; a 19.99 kettle is billed 1999; `app/catalog.py` unchanged.
-- **Evidence:** test output. **Dependencies and risks:** the repair reuses this code, so a mistake here spreads to old data. **Time:** 5 min. **Decision:** open.
+- **Evidence:** test output. **Dependencies and risks:** the repair reuses this code, so a mistake here spreads to old data. **Time:** 5 min. **Decision:** PASS.
+- **Result:** 20 Dec 17:49. 12 new tests failed before, 44 passed after; 2,196 mug combinations agree with a brute-force calculation.
 
-### G5 Payment: timeouts, retries and duplicate billing (P4): NOT STARTED
+### G5 Payment: timeouts, retries and duplicate billing (P4): PASSED
 - **Objective and scope:** a purchase is billed at most once, whatever fails.
 - **Requirements and issues:** BR-01 to BR-03, BR-07 to BR-10, BR-15; C-01, C-02, B-05, S-04, E-01 to E-03. **Entry:** G4 PASSED.
 - **Tasks:** one reference per purchase; look up after a timeout or `duplicate_reference`; check that the found order has the same items; at most 3 tries; store what the provider billed.
 - **Deliverables:** changed provider client and order creation. **Tests:** T-05 to T-10.
 - **Exit:** in every timeout pattern there is at most one live provider order per purchase; a 503 leaves no billed order behind when the provider answers lookups; repeating after a failed save recovers the same order; `charged` equals the provider's amount.
-- **Evidence:** test output including `provider.list_orders()` counts. **Dependencies and risks:** the highest-risk gate; a timed-out call may have worked or not. The sandbox's planned `"timeout"` step created the order when there was stock, so the "not processed" case needs its own simulated test. **Time:** 9 min. **Decision:** open.
+- **Evidence:** test output including `provider.list_orders()` counts. **Dependencies and risks:** the highest-risk gate; a timed-out call may have worked or not. The sandbox's planned `"timeout"` step created the order when there was stock, so the "not processed" case needs its own simulated test. **Time:** 9 min. **Decision:** PASS.
+- **Result:** 20 Dec 17:49 to 17:51. 14 of 20 new tests for G5 to G7 failed before; 66 passed after.
 
-### G6 Stock reservations and release (P4): NOT STARTED
+### G6 Stock reservations and release (P4): PASSED
 - **Objective and scope:** refused or failed orders keep no stock.
 - **Requirements and issues:** BR-13, BR-14; C-05, S-02, E-04. **Entry:** G5 PASSED.
 - **Tasks:** release after a refusal and after a final failure; separate "out of stock" from other 422 replies.
 - **Deliverables:** changed provider client. **Tests:** T-11, T-12.
 - **Exit:** `list_holds()` is empty and stock is unchanged after a refusal and after timeouts; the next customer can buy the product.
-- **Evidence:** test output. **Dependencies and risks:** never release before knowing that no order exists. **Time:** 3 min. **Decision:** open.
+- **Evidence:** test output. **Dependencies and risks:** never release before knowing that no order exists. **Time:** 3 min. **Decision:** PASS.
+- **Result:** As G5.
 
-### G7 Provider asks us to wait (P4): NOT STARTED
+### G7 Provider asks us to wait (P4): PASSED
 - **Objective and scope:** respect waits across all requests.
 - **Requirements and issues:** BR-15 to BR-18; C-06, E-05 to E-07. **Entry:** G5 PASSED.
 - **Tasks:** remember the end of the wait; wait up to 2 seconds or answer 503 with `Retry-After`; clear the memory between tests.
 - **Deliverables:** changed provider client and API answer. **Tests:** T-13 to T-16.
 - **Exit:** `provider.calls()` shows no "too early"; `Retry-After` is a whole number rounded up; a long wait answers without delay; a second customer during the wait causes no provider call.
-- **Evidence:** test output. **Dependencies and risks:** slow tests (keep waits short); memory is per process. **Time:** 5 min. **Decision:** open.
+- **Evidence:** test output. **Dependencies and risks:** slow tests (keep waits short); memory is per process. **Time:** 5 min. **Decision:** PASS.
+- **Result:** As G5.
 
-### G8 Daily report (P4): NOT STARTED
+### G8 Daily report (P4): PASSED
 - **Objective and scope:** count confirmed orders only.
 - **Requirements and issues:** BR-26; C-07. **Entry:** G2 PASSED.
 - **Tasks:** filter by status. **Deliverables:** changed `app/reports.py`. **Tests:** T-17.
 - **Exit:** a cancelled order is missing from `orders`, `revenue` and `units_sold`.
-- **Evidence:** test output. **Dependencies and risks:** none. **Time:** 1 min. **Decision:** open.
+- **Evidence:** test output. **Dependencies and risks:** none. **Time:** 1 min. **Decision:** PASS.
+- **Result:** 20 Dec 17:52. 13 new tests for G8 to G11 failed before; 89 passed after.
 
-### G9 Cancellation and refund (P5): NOT STARTED
+### G9 Cancellation and refund (P5): PASSED
 - **Objective and scope:** we record a refund only when the provider made it.
 - **Requirements and issues:** BR-09, BR-11; S-01, E-08. **Entry:** G5 PASSED.
 - **Tasks:** reproduce S-01; check replies; treat `already_cancelled` as success and still set the bill to 0; report a failure instead of hiding it.
 - **Deliverables:** changed cancel code. **Tests:** T-18 to T-20 and existing cancel tests.
 - **Exit:** after a cancel: provider cancelled, billed 0, stock back, `charged` 0; if the provider fails, our order stays confirmed; cancelling twice is still fine.
-- **Evidence:** test output. **Dependencies and risks:** cancel and refund are two calls, so a failure between them must be repeatable. **Time:** 3 min. **Decision:** open.
+- **Evidence:** test output. **Dependencies and risks:** cancel and refund are two calls, so a failure between them must be repeatable. **Time:** 3 min. **Decision:** PASS.
+- **Result:** As G8. S-01 confirmed and fixed.
 
-### G10 Simultaneous identical requests (P5): NOT STARTED
+### G10 Simultaneous identical requests (P5): PASSED
 - **Objective and scope:** two identical requests at once give one order. Optional in the README, included by decision.
 - **Requirements and issues:** OP-01, BR-01, BR-08; B-01. **Entry:** G5 PASSED.
 - **Tasks:** lock check, provider call and save. **Deliverables:** changed `app/orders.py`. **Tests:** T-21.
 - **Exit:** several threads with one purchase give one 201, the rest 200, one provider order.
-- **Evidence:** test output, run repeatedly. **Dependencies and risks:** waits in G7 can hold the lock for up to 2 seconds. **Time:** 2 min. **Decision:** open.
+- **Evidence:** test output, run repeatedly. **Dependencies and risks:** waits in G7 can hold the lock for up to 2 seconds. **Time:** 2 min. **Decision:** PASS.
+- **Result:** As G8. The test passed 15 times out of 15.
 
-### G11 Request rules and shop credit (P5): NOT STARTED
+### G11 Request rules and shop credit (P5): PASSED
 - **Objective and scope:** different cart, combined quantity, credit limit.
 - **Requirements and issues:** BR-04 to BR-06, BR-19; B-02, B-03, B-04, S-03, E-02, E-09. **Entry:** G5 PASSED.
 - **Tasks:** compare merged carts; check merged quantities in `/orders` and `/price`; check and save credit in one transaction, in cents.
 - **Deliverables:** changed `app/main.py`, `app/orders.py`, `app/db.py`. **Tests:** T-22 to T-24.
 - **Exit:** another cart gives 409 and changes nothing; the same cart in another order gives 200; 1,001 in two lines gives 422; 25.00 is accepted and 25.01 gives 409.
-- **Evidence:** test output. **Dependencies and risks:** none. **Time:** 4 min. **Decision:** open.
+- **Evidence:** test output. **Dependencies and risks:** none. **Time:** 4 min. **Decision:** PASS.
+- **Result:** As G8.
 
-### G12 Regression and integration (P6): NOT STARTED
+### G12 Regression and integration (P6): PASSED
 - **Objective and scope:** all fixes together, API unchanged.
 - **Requirements and issues:** TS-01, TS-02, TR-01, TR-06; all C and B issues. **Entry:** G4 to G11 PASSED.
 - **Tasks:** run the full suite; compare paths and response fields with the original; run new tests against the original code to show that they fail there; review the code.
 - **Deliverables:** recorded results. **Tests:** whole suite.
 - **Exit:** 0 failed, 0 skipped; the 27 original tests still pass unchanged; no API difference; `data/` checksums unchanged.
-- **Evidence:** output in section 8. **Dependencies and risks:** G4 to G11. **Time:** 3 min. **Decision:** open.
+- **Evidence:** output in section 8. **Dependencies and risks:** G4 to G11. **Time:** 3 min. **Decision:** PASS.
+- **Result:** 20 Dec 17:54. 89 passed; API comparison identical; two random stress runs kept every rule (section 8, entry 10).
 
-### G13 Reconciliation, itemized plan and backup (P7): NOT STARTED
+### G13 Reconciliation, itemized plan and backup (P7): PASSED
 - **Objective and scope:** know every change before making it; nothing is written to `data/`.
 - **Requirements and issues:** DR-01, DC-02, CD-01, RS-02; C-01 to C-05, B-01, B-05, S-06. **Entry:** G12 PASSED.
 - **Tasks:** back up the three data files outside the submission and compare checksums; on a copy, compare our orders with `list_orders()` and `list_holds()`; list each order, provider reference and amount; total the money and stock.
 - **Deliverables:** itemized list and totals. **Tests:** totals compared with section 7.
 - **Exit:** backup verified as identical; every difference has a class and an action, or is listed as unresolved; totals match section 7 or the difference is explained.
-- **Evidence:** list and checksums. **Dependencies and risks:** `data/original/` is a second backup and is never written. **Time:** 2 min. **Decision:** open.
+- **Evidence:** list and checksums. **Dependencies and risks:** `data/original/` is a second backup and is never written. **Time:** 2 min. **Decision:** PASS.
+- **Result:** 20 Dec 17:58. Backup identical; itemized list of 318 rows; totals equal section 7.
 
-### G14 Build the repair and test it on copies (P7): NOT STARTED
+### G14 Build the repair and test it on copies (P7): PASSED
 - **Objective and scope:** `app/repair.py`, tested only on generated data and scratch copies.
 - **Requirements and issues:** DR-01 to DR-04, TR-03, TR-04, BR-08 to BR-10, BR-12, BR-25, CD-02; C-01 to C-05, B-01, B-05, S-05, S-06, E-10, E-11. **Entry:** G13 PASSED; Q-02 answered.
 - **Tasks:** release holds; keep the earliest duplicate and cancel the others; cancel and refund provider orders without a confirmed order; recalculate prices; set each bill to its final value; update `charged`; report what cannot be resolved.
 - **Deliverables:** repair and tests. **Tests:** T-25 to T-31; two runs on a scratch copy.
 - **Exit:** all checks in section 7 hold on the copy; the second run changes nothing; an interrupted run can be finished; no order numbers in the code; only the files named by the variables change.
-- **Evidence:** before and after totals, both runs. **Dependencies and risks:** reuses G4 pricing; the service must be stopped while the repair runs. **Time:** 8 min. **Decision:** open.
+- **Evidence:** before and after totals, both runs. **Dependencies and risks:** reuses G4 pricing; the service must be stopped while the repair runs. **Time:** 8 min. **Decision:** PASS.
+- **Result:** 20 Dec 17:55 to 17:58. 99 passed; copies of the real data and two generated weeks fully repaired; second runs byte-identical.
 
-### G15 Repair the original data (P7): NOT STARTED
+### G15 Repair the original data (P7): BLOCKED
 - **Objective and scope:** the only gate that changes `data/`.
 - **Requirements and issues:** DR-01, DR-03, CD-01, CD-02. **Entry:** G14 PASSED; backup verified; **the candidate approves the itemized totals**.
 - **Tasks:** run the official command once; check; run it again; check again.
 - **Deliverables:** repaired `data/`. **Tests:** reconciliation after each run.
 - **Exit:** result equals the scratch result; all checks in section 7 hold; the second run changes nothing; `data/original/` unchanged.
-- **Evidence:** output of both runs. **Dependencies and risks:** if anything differs, stop, mark FAILED and restore from the backup with the candidate's approval. **Time:** 2 min. **Decision:** open.
+- **Evidence:** output of both runs. **Dependencies and risks:** if anything differs, stop, mark FAILED and restore from the backup with the candidate's approval. **Time:** 2 min. **Decision:** BLOCKED: waits for the candidate's approval of the itemized list.
 
 ### G16 Full system on repaired data (P8): NOT STARTED
 - **Objective and scope:** use the real service the way the employer will, on copies, so no test orders enter `data/`.
@@ -414,7 +427,7 @@ Each gate also runs the **whole** test suite at its end, so an earlier gate cann
 
 ## 6. Planned tests
 
-All NOT STARTED. Each new test for a bug must fail on the original code first.
+All PASSED on 20 December 2026 (99 tests in total, with the 27 original ones unchanged). Tests for bugs were run against the old code first and failed there. Tests of rules that already held passed before and after. They are in `tests/test_pricing.py` (T-01 to T-04), `tests/test_provider_failures.py` (T-04 to T-16), `tests/test_customers_and_reports.py` (T-17, T-24), `tests/test_order_rules.py` (T-09, T-18 to T-23), `tests/test_orders.py` (T-18) and `tests/test_repair.py` (T-25 to T-31).
 
 | ID | Checks | Issue | Gate |
 |---|---|---|---|
@@ -490,7 +503,28 @@ Only things that really happened.
 | 3 | 20 Dec, about 17:25 | Comparison of database, provider state and log | Scratch copy, read-only | Numbers in section 7 |
 | 4 | 20 Dec, planning | Cross-check of both documents; file checksums | Project | See section 10 |
 
-**Deviations from plan:** none yet. **Failed or blocked:** G2 (`uv` not installed).
+| 5 | 17:46 to 17:48 | README install command, `uv sync`, `uv run pytest` | Project | Python 3.12.16; **27 passed** in 5.25s; only the two planning files differ from the start |
+| 6 | 17:49 | `uv run pytest -q`, G4 | Project | New tests before the fix: 12 failed. After: **44 passed** |
+| 7 | 17:50 | `uv run pytest -q`, G5 to G7, first version | Project | 14 failed before. After: **1 failed**, 63 passed: an original test expects 503 after three timeouts |
+| 8 | 17:51 | The same after changing the design | Project | **66 passed** |
+| 9 | 17:52 | `uv run pytest -q`, G8 to G11 | Project | 13 failed before. After: **89 passed** |
+| 10 | 17:54 | G12: suite, simultaneous requests 15 times, API comparison, two 40-second stress runs with a randomly failing provider | Project code, temporary data | **89 passed**; 15 of 15; API identical; 350 purchases with every rule kept; `data/` unchanged |
+| 11 | 17:57 | `uv run pytest -q`, G14 | Project | **99 passed** |
+| 12 | 17:57 | `python -m app.repair` twice on a copy of the real data, then an independent checker | Copy | 10,047.42 to 8,723.01; 434 / 434; 0 rule violations; second run byte-identical |
+| 13 | 17:58 | The same on two weeks generated by the original service (239 and 237 orders) | Temporary data | 0 violations; second runs byte-identical |
+| 14 | 17:58 | `uvicorn app.main:app` on the repaired copy and on an empty database | Copy | Named orders right; 3 November: 71 orders, 1,428.03; order, repeat and cancel work |
+| 15 | 17:59 | Backup compared with `data/`, `data/original/` and the first commit | Project | Identical |
+
+**Deviations from plan**
+
+| Planned | Done | Reason |
+|---|---|---|
+| Look the order up after every timeout and answer 201 if it exists (G5) | Resend with the same reference. After three timeouts, cancel and refund what was created, then 503 | An original test and the README ask for 503 after three tries. "Failed" must also mean "not billed" |
+| Remember the wait in memory (G7) | Stored in a small new table, `provider_wait` | Survives a restart and works across processes; covers half of O-01 |
+| A separate lock per purchase was left open (G10) | One lock for all new orders | Also prevents calling the provider during another order's wait. Cost: orders are created one at a time |
+| Credit field limited to 1,000 | Limit removed, the 25.00 rule answers instead | Credit of 5,000 must get 409, not 422 |
+
+**Failed or blocked now:** G15 waits for approval.
 
 ## 9. Conflicts, questions and assumptions
 
@@ -498,10 +532,10 @@ Only things that really happened.
 
 | ID | Question | Proposal | Needed by |
 |---|---|---|---|
-| Q-01 | When did the 120 minutes officially start? | Plan on 17:08 until confirmed | Now |
+| Q-01 | When did the 120 minutes officially start? | **Open:** to be taken from the invitation email, which only the candidate can see. 17:08 is used until then | Now |
 | Q-02 | May the repair raise 218 bills by 1 to 4 cents (2.85 in total)? | Yes. The README says to bill "the order's total, in cents" and that the prices also apply to existing orders; complaint 3 names the 19.98 bill as wrong, and every complaint must be resolved. If you decide no, those customers keep the lower bill and BR-07 stays unmet for them | G14 |
 | Q-03 | What about the two credit balances above 25.00? | Leave them and state it in `NOTES.md`: the README extends prices to old data but says nothing similar for credit, and no complaint covers it. The other reading of "never holds more than 25.00" is to reduce them | G14 |
-| Q-04 | GitHub repository or zip? | Either is allowed. With Git, the README asks to commit along the way, so decide before G4 | G4 |
+| Q-04 | GitHub repository or zip? | **Answered:** local Git commits, no push unless asked. With Git, the README asks to commit along the way, so decide before G4 | G4 |
 | Q-05 | Does the assessment email add anything to the README? | Assume no | Now |
 
 ### Assumptions, used unless you object
