@@ -138,10 +138,30 @@ def cancel_and_refund(provider_order_id):
     log.info("provider", "cancel_order", provider_order=provider_order_id, status=reply.status)
     if reply.status != 200 and reply.body.get("error") != "already_cancelled":
         raise ProviderUnavailable()
-    reply = provider.set_amount(provider_order_id, 0)
-    log.info("provider", "set_amount", provider_order=provider_order_id, amount_cents=0, status=reply.status)
+    set_amount(provider_order_id, 0)
+
+
+def set_amount(provider_order_id, amount_cents):
+    """Change what the customer is billed. The provider pays back or collects the difference."""
+    reply = provider.set_amount(provider_order_id, amount_cents)
+    log.info("provider", "set_amount", provider_order=provider_order_id, amount_cents=amount_cents,
+             status=reply.status)
     if reply.status != 200:
         raise ProviderUnavailable()
+
+
+def all_orders():
+    """Every order the provider has, as {id: order}."""
+    return {order["id"]: order for order in provider.list_orders().body["orders"]}
+
+
+def holds():
+    """Stock that is set aside without an order."""
+    return provider.list_holds().body["holds"]
+
+
+def release(reference):
+    provider.release(reference)
 
 
 def stock_levels(skus):

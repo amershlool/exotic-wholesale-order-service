@@ -92,7 +92,9 @@ def find_order(customer_id, request_id):
     """The order this customer already made with this request_id, or None."""
     connection = connect()
     row = connection.execute(
-        "SELECT * FROM orders WHERE customer_id = ? AND request_id = ?",
+        "SELECT * FROM orders WHERE customer_id = ? AND request_id = ?"
+        # Old duplicates are cancelled, not deleted: prefer the order that still counts.
+        " ORDER BY status = 'cancelled', id LIMIT 1",
         (customer_id, request_id),
     ).fetchone()
     order = to_order(connection, row)
@@ -106,6 +108,15 @@ def orders_of_customer(customer_id):
     rows = connection.execute(
         "SELECT * FROM orders WHERE customer_id = ? ORDER BY id", (customer_id,)
     ).fetchall()
+    orders = [to_order(connection, row) for row in rows]
+    connection.close()
+    return orders
+
+
+def all_orders():
+    """Every order, oldest first."""
+    connection = connect()
+    rows = connection.execute("SELECT * FROM orders ORDER BY id").fetchall()
     orders = [to_order(connection, row) for row in rows]
     connection.close()
     return orders
@@ -126,6 +137,26 @@ def mark_cancelled(order_id):
     """The order is cancelled and the customer has their money back."""
     connection = connect()
     connection.execute("UPDATE orders SET status = 'cancelled', charged = 0 WHERE id = ?", (order_id,))
+    connection.commit()
+    connection.close()
+
+
+def update_prices(order_id, lines, total):
+    """Store corrected prices for an order. The products and quantities stay the same."""
+    connection = connect()
+    for line in lines:
+        connection.execute(
+            "UPDATE order_lines SET unit_price = ?, line_total = ? WHERE order_id = ? AND sku = ?",
+            (line["unit_price"], line["line_total"], order_id, line["sku"]),
+        )
+    connection.execute("UPDATE orders SET total = ? WHERE id = ?", (total, order_id))
+    connection.commit()
+    connection.close()
+
+
+def set_charged(order_id, charged):
+    connection = connect()
+    connection.execute("UPDATE orders SET charged = ? WHERE id = ?", (charged, order_id))
     connection.commit()
     connection.close()
 
@@ -194,3 +225,11 @@ def credit_balance(customer_id):
     ).fetchone()
     connection.close()
     return round(row[0], 2)
+
+
+def credit_balances():
+    """Every customer's shop credit, as {customer_id: balance}."""
+    connection = connect()
+    rows = connection.execute("SELECT customer_id, SUM(amount) FROM credits GROUP BY customer_id").fetchall()
+    connection.close()
+    return {row[0]: round(row[1], 2) for row in rows}
