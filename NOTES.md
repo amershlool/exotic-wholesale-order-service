@@ -1,6 +1,6 @@
 # Notes
 
-**State:** the service is fixed and tested. The repair is written and tested on copies. It has **not** been run on `data/` yet: that waits for the candidate's approval. Progress is tracked in [ASSESSMENT_PLAN.md](ASSESSMENT_PLAN.md).
+**State:** the service is fixed, `data/` is repaired, and 103 tests pass. **One open point:** 218 old orders still have amounts 1 to 4 cents below the price list, on purpose (section 5). Progress is tracked in [ASSESSMENT_PLAN.md](ASSESSMENT_PLAN.md).
 
 ## 1. What we had to respect
 
@@ -69,10 +69,12 @@ Also seen: a reference can be used again after a refusal or a wait, but not afte
 | The repair cancels and refunds provider orders that no confirmed order of ours uses | The customers were told these failed, or already have the order. Three of the seven without an order bought the same cart again within minutes | Turning them into orders the customers may not want |
 | Of duplicate orders, keep the first | They are identical | Deleting one: not allowed |
 
-**Waiting for the candidate's decision:**
+**Decisions about customers' money**
 
-- **218 bills that are 1 to 4 cents too low (2.85 in total; at most 0.07 for one customer).** The repair corrects them. The README says to bill the order's total and applies the prices to existing orders, and complaint 3 reports exactly such a bill.
-- **Two credit balances above 25.00** (`cust-0114` 30.00, `cust-0128` 40.00). The repair reports them and changes nothing. Taking back an apology harms the customer, and neither a complaint nor the README clearly asks for it. New credit for them is refused.
+- **218 old orders are billed 1 to 4 cents too little (2.85 in total). We do not collect it.** The mistake was ours, and we do not take more money from customers afterwards for a few cents. These orders stay exactly as they were on both sides, and the repair lists them.
+  - **What this leaves open.** The README says the bill is the order's total and that the prices apply to existing orders too. For these orders that is not so: 185 totals are below the price list, and on 37 `charged` differs from the bill by a cent or so. Orders 1017 and 1267 from complaint 3 are among them. New orders are right.
+  - **Alternatives:** correcting only our own records, without moving money, or also raising the bills. The repair can be extended to either and run again.
+- **Two credit balances above 25.00** (`cust-0114` 30.00, `cust-0128` 40.00) **stay.** Taking back an apology harms the customer, and neither a complaint nor the README clearly asks for it. New credit for them is refused.
 
 ## 6. Old data: method and effect
 
@@ -81,44 +83,36 @@ Also seen: a reference can be used again after a refusal or a wait, but not afte
 1. releases reserved stock that belongs to no order
 2. cancels the second order of a duplicate purchase
 3. cancels and refunds provider orders that no confirmed order of ours uses
-4. recalculates every order's prices, also for cancelled orders
-5. lists confirmed orders without a matching live provider order, and leaves them alone
-6. sets every bill to the order's total, and `charged` to what is billed
+4. finds confirmed orders without a matching live provider order, and orders billed too little; it lists both and leaves them alone
+5. recalculates the prices of all other orders, also cancelled ones
+6. lowers bills that are too high to the order's total, and sets `charged` to what is billed. It never raises a bill
 
-**Result on a copy of the data** (checked by a separate script with its own price calculation):
+**Result on the real data** (checked by a separate script with its own price calculation):
 
 | | Before | After |
 |---|---|---|
 | Confirmed orders / live provider orders | 437 / 491 | 434 / 434 |
-| Wrong totals | 208 | 0 |
-| Wrong bills on confirmed orders | 239 | 0 |
 | Reservations | 22 | 0 |
 | Grinders that can be sold | 0 | 8 |
-| Billed in total | 10,047.42 | 8,723.01 |
+| Customers who paid more than their orders cost | 51 | 0 |
+| Bills that are too high | 19 | 0 |
+| Bills that are too low (left on purpose) | 220 | 218 |
+| Billed in total | 10,047.42 | 8,720.16 |
 
-| Money | Orders | Amount |
+| Money returned, to 51 customers | Orders | Amount |
 |---|---|---|
-| Returned: provider orders we have no order for | 54 | 1,136.03 |
-| Returned: second order of a purchase | 3 | 56.23 |
-| Returned: mug deal | 19 | 135.00 |
-| Collected: bills that were too low | 218 | 2.85 |
-| **Net returned, to 51 customers** | | **1,324.41** |
+| Provider orders we have no order for | 54 | 1,136.03 |
+| Second order of a purchase (1023, 1278, 1358) | 3 | 56.23 |
+| Mug deal | 19 | 135.00 |
+| **Total** | | **1,327.26** |
 
-No order needed a person to decide. A second run left both files identical, byte for byte. The repair also corrected two weeks of wrong data that we generated with the original service (239 and 237 orders), without a rule violation left.
+The two other low bills belonged to duplicates that are now cancelled. The totals of two cancelled orders (1081, 1271) were corrected too, without moving money. The daily report for 3 November now says 71 orders and 1,427.66.
 
-**What changes in the files**
+Before the run we rehearsed it in a fresh copy of the project. The real run produced exactly the same files, and a second run changed nothing. No order needed a person to decide. `data/provider-state.json` was changed only through the provider's own calls. `data/service.log` got new lines describing each change.
 
-| File | Changes |
-|---|---|
-| `data/orders.db` | 208 order totals, 225 line totals, 207 `charged` values, 3 orders from confirmed to cancelled, and the new empty table `provider_wait`. No row is added or deleted |
-| `data/provider-state.json` | 294 bills, 57 orders from live to cancelled, 22 reservations released. Changed only through the provider's own calls |
-| `data/service.log` | 875 lines added, describing each change. Existing lines stay as they are |
+The provider here is a sandbox, so its refunds exist only in that file. Against the real provider, the same calls would move real money.
 
-The provider here is a sandbox, so its refunds and charges exist only in that file. Against the real provider, the same calls would move real money.
-
-**Undoing it.** `uv run python tools/reset_data.py` restores the three files. We rehearsed this in a separate copy of the project, and the result was identical to the originals. With a real provider there is no such undo: a refund could only be charged again. That is why the repair needs approval from an itemized list first.
-
-**On the real data:** not run yet.
+**Undoing it.** `uv run python tools/reset_data.py` restores the three files. We rehearsed this in a separate copy of the project, and the result was identical to the originals. With a real provider there is no such undo: a refund could only be charged again. That is why the repair was approved from an itemized list first.
 
 ## 7. Files changed
 
@@ -134,19 +128,20 @@ The provider here is a sandbox, so its refunds and charges exist only in that fi
 | `app/config.py` | Longest wait, safety margin, credit limit |
 | `tests/` | Two files extended, three added; the original tests are unchanged |
 
-`ASSESSMENT_PLAN.md` was added for tracking. Unchanged: `provider/`, `app/catalog.py`, `README.md`, `pyproject.toml`, `uv.lock` and `data/`.
+`ASSESSMENT_PLAN.md` was added for tracking. Unchanged: `provider/`, `app/catalog.py`, `README.md`, `pyproject.toml`, `uv.lock` and `data/original/`.
 
 ## 8. Tests and results
 
 | Check | Result |
 |---|---|
 | `uv run pytest`, before any change | 27 passed |
-| `uv run pytest`, now | 99 passed |
+| `uv run pytest`, now | 103 passed |
 | New tests against the old code | Those for bugs failed, as they should: 12 for prices, 14 for provider failures, 13 for rules, report and credit |
+| A 2.1-second wait on a busy machine | Failed once late in the work: we judged the time left, not the wait asked for. Fixed, with a test |
 | Simultaneous identical requests, repeated | 15 of 15 passed |
 | 350 random purchases with a randomly failing provider | Every rule held |
 | API paths and field names compared with the original | Identical |
-| Service started on an empty and on a repaired database | Both work; 3 November shows 71 orders and 1,428.03 |
+| Service started on an empty and on a repaired database | Both work. Old and new orders, repeats, refusals and cancelling behave as required |
 
 The original tests passed despite the bugs because they checked too little. For example, the timeout test checked for 201 but never counted the provider's orders.
 
@@ -161,8 +156,18 @@ The original tests passed despite the bugs because they checked too little. For 
 
 ## 10. Changes from the plan
 
-The four changes, with reasons, are in section 8 of the plan. The most important: three timeouts now end in a refund and a 503, where the plan had us answer 201 after a lookup.
+The changes, with reasons, are in section 8 of the plan. The two most important: no bill is raised for old orders, and three timeouts now end in a refund and a 503, where the plan had us answer 201 after a lookup.
 
 ## 11. Final validation
 
-Not done yet: it follows the repair of `data/`.
+Done on 20 December 2026, after the last code change: 103 tests passed, the repaired data was checked against every rule, and the service was used on a copy of it.
+
+| Complaint | New orders | Old data |
+|---|---|---|
+| 1. Charged twice | Fixed | Refunded |
+| 2. "Failed", but charged | Fixed | Refunded |
+| 3. Wrong totals | Fixed | **Not corrected** where the customer paid too little (218 orders) |
+| 4. Mug deal | Fixed | Refunded |
+| 5. Out of stock | Fixed | Stock released |
+| 6. Lunchtime failures | Fixed | Nothing to repair |
+| 7. Daily report | Fixed | Right number of orders; revenue still contains the small differences from 3 |
