@@ -1,3 +1,9 @@
+import pytest
+
+import provider
+from tests.conftest import place
+
+
 def price(client, items):
     cart = [{"sku": sku, "quantity": quantity} for sku, quantity in items.items()]
     response = client.post("/price", json={"items": cart})
@@ -50,3 +56,50 @@ def test_a_product_listed_twice_becomes_one_line(client):
 def test_an_unknown_product_is_refused(client):
     response = client.post("/price", json={"items": [{"sku": "SAMOVAR", "quantity": 1}]})
     assert response.status_code == 422
+
+
+# --- Percent off is rounded per unit (complaint 3) ------------------------------------
+
+@pytest.mark.parametrize("items, total", [
+    ({"TEA-GREEN": 1}, 4.01),   # 4.005: half a cent rounds up
+    ({"TEA-GREEN": 3}, 12.03),
+    ({"COFFEE": 4}, 24.84),     # order 1017 in the complaint
+    ({"FILTERS": 1}, 1.58),     # 1.575
+    ({"FILTERS": 1000}, 1580.00),
+    ({"TEAPOT": 3}, 64.80),
+])
+def test_percent_off_is_rounded_for_one_unit_and_then_multiplied(client, items, total):
+    assert price(client, items)["total"] == total
+
+
+# --- Buy 2, get 1 free (complaint 4) --------------------------------------------------
+
+@pytest.mark.parametrize("mugs, paid_for", [(2, 2), (3, 2), (5, 4), (6, 4), (9, 6), (1000, 667)])
+def test_one_mug_in_every_three_is_free(client, mugs, paid_for):
+    assert price(client, {"MUG-MEDIUM": mugs})["total"] == paid_for * 6.00
+
+
+def test_the_free_mugs_are_the_cheapest_ones_even_across_lines(client):
+    priced = price(client, {"MUG-LARGE": 5, "MUG-SMALL": 1})
+    line_totals = {line["sku"]: line["line_total"] for line in priced["lines"]}
+    assert line_totals == {"MUG-LARGE": 34.00, "MUG-SMALL": 0.00}
+    assert priced["total"] == 34.00
+
+
+def test_free_mugs_do_not_change_the_unit_price(client):
+    line = price(client, {"MUG-SMALL": 3})["lines"][0]
+    assert line["unit_price"] == 4.50
+    assert line["line_total"] == 9.00
+
+
+# --- What the provider bills (complaint 3) --------------------------------------------
+
+@pytest.mark.parametrize("items, cents", [
+    ({"KETTLE": 1}, 1999),      # order 1267 in the complaint: was billed 1998
+    ({"KETTLE": 2, "COFFEE": 2}, 5240),
+    ({"MUG-MEDIUM": 6}, 2400),
+])
+def test_the_provider_bills_exactly_the_total(client, items, cents):
+    order = place(client, items).json()
+    assert provider.get_order(order["provider_order_id"]).body["order"]["amount_cents"] == cents
+    assert order["total"] == cents / 100
